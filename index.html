@@ -306,6 +306,44 @@
           <input type="text" id="newWeaponSerial" placeholder="Наприклад: № 123456">
         </div>
         <div>
+          <label>Військове звання *</label>
+          <select id="newWeaponRank">
+            <option value="" disabled selected>-- Оберіть звання --</option>
+            <optgroup label="Рядовий склад">
+              <option value="Рекрут">Рекрут</option>
+              <option value="Солдат">Солдат</option>
+              <option value="Старший солдат">Старший солдат</option>
+            </optgroup>
+            <optgroup label="Сержантський і старшинський склад">
+              <option value="Молодший сержант">Молодший сержант</option>
+              <option value="Сержант">Сержант</option>
+              <option value="Старший сержант">Старший сержант</option>
+              <option value="Головний сержант">Головний сержант</option>
+              <option value="Штаб-сержант">Штаб-сержант</option>
+              <option value="Майстер-сержант">Майстер-сержант</option>
+              <option value="Старший майстер-сержант">Старший майстер-сержант</option>
+              <option value="Головний майстер-сержант">Головний майстер-сержант</option>
+            </optgroup>
+            <optgroup label="Молодший офіцерський склад">
+              <option value="Молодший лейтенант">Молодший лейтенант</option>
+              <option value="Лейтенант">Лейтенант</option>
+              <option value="Старший лейтенант">Старший лейтенант</option>
+              <option value="Капітан">Капітан</option>
+            </optgroup>
+            <optgroup label="Старший офіцерський склад">
+              <option value="Майор">Майор</option>
+              <option value="Підполковник">Підполковник</option>
+              <option value="Полковник">Полковник</option>
+            </optgroup>
+            <optgroup label="Вищий офіцерський склад">
+              <option value="Бригадний генерал">Бригадний генерал</option>
+              <option value="Генерал-майор">Генерал-майор</option>
+              <option value="Генерал-лейтенант">Генерал-лейтенант</option>
+              <option value="Генерал">Генерал</option>
+            </optgroup>
+          </select>
+        </div>
+        <div>
           <label>ПІБ *</label>
           <input type="text" id="newWeaponFio" placeholder="Прізвище Ім'я По батькові">
         </div>
@@ -318,8 +356,8 @@
     </div>
     <div class="table-wrapper">
       <table>
-        <thead><tr><th>№</th><th>Зброя</th><th>Серійний №</th><th>ПІБ</th><th>Позивний</th><th>Видалити</th></tr></thead>
-        <tbody id="weaponsBody"><tr><td colspan="6" class="empty-row">Завантаження...</td></tr></tbody>
+        <thead><tr><th>№</th><th>Зброя</th><th>Серійний №</th><th>Звання</th><th>ПІБ</th><th>Позивний</th><th>Видалити</th></tr></thead>
+        <tbody id="weaponsBody"><tr><td colspan="7" class="empty-row">Завантаження...</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -617,7 +655,7 @@
     if (totalCount) totalCount.innerText = count;
     const tbody = document.getElementById("weaponsBody");
     if (!tbody) return;
-    if (!count) { tbody.innerHTML = '<tr><td colspan="6" class="empty-row">Записів поки немає.</td></tr>'; return; }
+    if (!count) { tbody.innerHTML = '<tr><td colspan="7" class="empty-row">Записів поки немає.</td></tr>'; return; }
     const canDel = currentUserProfile && currentUserProfile.role === "admin";
     tbody.innerHTML = allWeapons.map((w, i) => {
       const delCell = canDel
@@ -627,6 +665,7 @@
         '<td>' + (i + 1) + '</td>' +
         '<td><b>' + (w.weapon || '—') + '</b></td>' +
         '<td>' + (w.serial || '—') + '</td>' +
+        '<td>' + (w.rank || '—') + '</td>' +
         '<td>' + (w.fio || '—') + '</td>' +
         '<td><b>' + (w.callsign || '—') + '</b></td>' +
         delCell +
@@ -637,15 +676,17 @@
   window.addWeapon = async () => {
     const weapon = document.getElementById("newWeaponName").value.trim();
     const serial = document.getElementById("newWeaponSerial").value.trim();
+    const rank = document.getElementById("newWeaponRank").value;
     const fio = document.getElementById("newWeaponFio").value.trim();
     const callsign = document.getElementById("newWeaponCallsign").value.trim();
-    if (!weapon || !fio || !callsign) { alert("Заповніть обов'язкові поля: Зброя, ПІБ та Позивний!"); return; }
+    if (!weapon || !rank || !fio || !callsign) { alert("Заповніть обов'язкові поля: Зброя, Звання, ПІБ та Позивний!"); return; }
     const btn = document.getElementById("btnAddWeapon");
     btn.disabled = true; btn.innerText = "Збереження...";
     try {
-      await addDoc(collection(db, "weapons"), { weapon, serial: serial || "—", fio, callsign, createdAt: Date.now() });
+      await addDoc(collection(db, "weapons"), { weapon, serial: serial || "—", rank, fio, callsign, createdAt: Date.now() });
       document.getElementById("newWeaponName").value = "";
       document.getElementById("newWeaponSerial").value = "";
+      document.getElementById("newWeaponRank").selectedIndex = 0;
       document.getElementById("newWeaponFio").value = "";
       document.getElementById("newWeaponCallsign").value = "";
     } catch (e) {
