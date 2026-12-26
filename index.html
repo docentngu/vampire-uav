@@ -162,7 +162,7 @@
     <button type="button" class="tab-btn" id="tabBtnJournal" onclick="switchTab('journal')">📊 Журнал втрат (<span id="tabLossCount">0</span>)</button>
     <button type="button" class="tab-btn" id="tabBtnStats" onclick="switchTab('stats')">📈 Статистика</button>
     <button type="button" class="tab-btn admin-only-del hidden" id="tabBtnUsers" onclick="switchTab('users')">👥 Користувачі (<span id="tabUserCount">0</span>)</button>
-    <button type="button" class="tab-btn admin-only-del hidden" id="tabBtnWeapons" onclick="switchTab('weapons')">🔫 Облік зброї (<span id="tabWeaponCount">0</span>)</button>
+    <button type="button" class="tab-btn hidden" id="tabBtnWeapons" onclick="switchTab('weapons')">🔫 Облік зброї (<span id="tabWeaponCount">0</span>)</button>
   </div>
 
   <div id="secStock" class="table-container hidden">
@@ -392,6 +392,11 @@
   let allStock = [], allLosses = [], allNeeds = [], globalUsers = [], allWeapons = [];
   let activeUav = "vampire";
 
+  function canAccessWeapons() {
+    if (!currentUserProfile) return false;
+    return currentUserProfile.role === "admin" || (currentUserProfile.role === "moderator" && currentUserProfile.uav === "all");
+  }
+
   function fillSelectOptions(id, list) {
     const el = document.getElementById(id);
     if (el) el.innerHTML = list.map(v => '<option value="' + v + '">' + v + '</option>').join("");
@@ -437,7 +442,7 @@
     const uBtn = document.getElementById("tabBtnUsers");
     if (uBtn) uBtn.className = "tab-btn admin-only-del" + (role === "admin" ? "" : " hidden") + (tab === "users" ? " active" : "");
     const wBtn = document.getElementById("tabBtnWeapons");
-    if (wBtn) wBtn.className = "tab-btn admin-only-del" + (role === "admin" ? "" : " hidden") + (tab === "weapons" ? " active" : "");
+    if (wBtn) wBtn.className = "tab-btn" + (canAccessWeapons() ? "" : " hidden") + (tab === "weapons" ? " active" : "");
   };
 
   window.switchAuthMode = (mode) => {
@@ -504,7 +509,7 @@
     if (unsubUsers) unsubUsers();
     unsubUsers = onSnapshot(query(collection(db, "users"), orderBy("createdAt", "asc")), snap => { globalUsers = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderUsers(); });
     if (unsubWeapons) unsubWeapons();
-    if (currentUserProfile && currentUserProfile.role === "admin") {
+    if (canAccessWeapons()) {
       unsubWeapons = onSnapshot(query(collection(db, "weapons"), orderBy("createdAt", "desc")), snap => { allWeapons = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderWeapons(); });
     }
   }
@@ -554,6 +559,8 @@
     document.getElementById("adminAddPanel").classList.toggle("hidden", !canEdit);
     document.querySelectorAll(".mod-col").forEach(el => el.classList.toggle("hidden", !canEdit));
     document.querySelectorAll(".admin-only-del").forEach(el => el.classList.toggle("hidden", !canDelete));
+    const wBtn = document.getElementById("tabBtnWeapons");
+    if (wBtn) wBtn.classList.toggle("hidden", !canAccessWeapons());
     const badge = document.getElementById("userRoleBadge");
     if (badge && currentUserProfile) {
       badge.classList.remove("is-admin", "is-mod");
@@ -611,16 +618,20 @@
     const tbody = document.getElementById("weaponsBody");
     if (!tbody) return;
     if (!count) { tbody.innerHTML = '<tr><td colspan="6" class="empty-row">Записів поки немає.</td></tr>'; return; }
-    tbody.innerHTML = allWeapons.map((w, i) =>
-      '<tr>' +
+    const canDel = currentUserProfile && currentUserProfile.role === "admin";
+    tbody.innerHTML = allWeapons.map((w, i) => {
+      const delCell = canDel
+        ? '<td><button type="button" class="btn-del" onclick="deleteWeapon(\'' + w.id + '\',\'' + (w.weapon || '').replace(/'/g, "\\'") + '\')">✕</button></td>'
+        : '<td>—</td>';
+      return '<tr>' +
         '<td>' + (i + 1) + '</td>' +
         '<td><b>' + (w.weapon || '—') + '</b></td>' +
         '<td>' + (w.serial || '—') + '</td>' +
         '<td>' + (w.fio || '—') + '</td>' +
         '<td><b>' + (w.callsign || '—') + '</b></td>' +
-        '<td><button type="button" class="btn-del" onclick="deleteWeapon(\'' + w.id + '\',\'' + (w.weapon || '').replace(/'/g, "\\'") + '\')">✕</button></td>' +
-      '</tr>'
-    ).join("");
+        delCell +
+      '</tr>';
+    }).join("");
   }
 
   window.addWeapon = async () => {
