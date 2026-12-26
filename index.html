@@ -420,6 +420,55 @@
     border-color: rgba(254, 243, 199, 0.3);
     box-shadow: 0 8px 22px rgba(217, 119, 6, 0.28);
   }
+
+  /* Підсвітка кнопок при наведенні курсора */
+  .nav-tabs .tab-btn:hover {
+    background: rgba(30, 41, 59, 0.98);
+    border-color: rgba(148, 163, 184, 0.55);
+    color: #fff;
+    box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.25), 0 6px 18px rgba(15, 23, 42, 0.55);
+    transform: translateY(-1px);
+  }
+  .nav-tabs .tab-btn.active:hover {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.46), rgba(29, 78, 216, 0.34));
+    border-color: rgba(147, 197, 253, 0.9);
+    box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.45), 0 8px 22px rgba(37, 99, 235, 0.38);
+  }
+  .nav-tabs .tab-btn.active-red:hover {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.46), rgba(185, 28, 28, 0.34));
+    border-color: rgba(252, 165, 165, 0.9);
+    box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.45), 0 8px 22px rgba(220, 38, 38, 0.38);
+  }
+
+  .uav-switch .tab-btn:hover {
+    background: rgba(30, 41, 59, 0.95);
+    border-color: rgba(96, 165, 250, 0.6);
+    color: #fff;
+    box-shadow: 0 0 14px rgba(59, 130, 246, 0.28);
+  }
+
+  button:not(:disabled):hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 26px rgba(220, 38, 38, 0.45);
+  }
+  .btn-add:not(:disabled):hover {
+    box-shadow: 0 10px 26px rgba(37, 99, 235, 0.48);
+  }
+  .btn-amber:not(:disabled):hover {
+    box-shadow: 0 10px 26px rgba(217, 119, 6, 0.45);
+  }
+  .btn-export:not(:disabled):hover {
+    background: rgba(16, 185, 129, 0.24);
+    border-color: rgba(52, 211, 153, 0.65);
+    box-shadow: 0 0 16px rgba(16, 185, 129, 0.28);
+  }
+  .btn-del:not(:disabled):hover {
+    background: rgba(239, 68, 68, 0.26);
+    border-color: rgba(248, 113, 113, 0.65);
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.25);
+  }
+</style>
 </style>
   </style>
 </head>
