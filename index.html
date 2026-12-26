@@ -84,7 +84,7 @@
   <div id="authScreen" class="auth-screen">
     <div class="auth-card">
       <div class="auth-logo">🛡️</div>
-      <div class="auth-title">Єдина система обліку БпЛА Взводу БпЛА БЗ</div>
+      <div class="auth-title">Єдина система обліку БпЛА</div>
 
       <div style="display:flex; gap:8px; margin:14px 0 16px;">
         <button type="button" id="authTabLogin" class="tab-btn active" style="flex:1;" onclick="switchAuthMode('login')">Вхід</button>
@@ -133,6 +133,9 @@
       </div>
 
       <div id="authErr" class="auth-err"></div>
+      <div style="margin-top:14px; padding-top:10px; border-top:1px solid #1e2536; font-size:11.5px; color:#64748b;">
+        Розробник системи: <span style="color:#94a3b8; font-weight:600;">Олійник Віктор</span>
+      </div>
     </div>
   </div>
   <div id="mainApp" class="hidden">
@@ -163,6 +166,7 @@
       <button type="button" class="tab-btn" id="tabBtnStats" onclick="switchTab('stats')">📈 Статистика</button>
       <button type="button" class="tab-btn admin-only-del hidden" id="tabBtnUsers" onclick="switchTab('users')">👥 Користувачі (<span id="tabUserCount">0</span>)</button>
     </div>
+
     <div id="secStock" class="table-container hidden">
       <div class="table-actions">
         <h3 style="color:#4ade80;" id="stockHeaderTitle">🛸 Наявні борти (<span id="stockCount">0</span> шт.)</h3>
@@ -187,7 +191,6 @@
         </table>
       </div>
     </div>
-
     <div id="secReport" class="container">
       <h2 id="reportHeaderTitle">🚨 Рапорт втрати БпЛА</h2>
       <form id="lossForm">
@@ -213,6 +216,7 @@
         <a id="waBtn" href="#" target="_blank" class="hidden" style="display:block; text-align:center; background:#16a34a; color:#fff; padding:12px; border-radius:6px; text-decoration:none; font-weight:bold; margin-top:12px;">📲 ВІДПРАВИТИ РАПОРТ У WHATSAPP</a>
       </form>
     </div>
+
     <div id="secNeeds" class="container hidden">
       <h2 style="color:#60a5fa;">📦 Потреба на позицію</h2>
       <form id="needForm">
@@ -270,6 +274,10 @@
         </table>
       </div>
     </div>
+
+    <footer style="text-align:center; padding:16px 10px 6px; margin-top:10px; border-top:1px solid var(--border); color:var(--text-muted); font-size:12px;">
+      Розробка та впровадження системи: <strong style="color:#cbd5e1;">Сич Олександр</strong>
+    </footer>
   </div>
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxi-CklbsLqSn_lUKfqM6266T65pfHDQHa_webEgI5-ZnJ1bx3UqrMVRA9wqK6sfJOq/exec";
@@ -526,48 +534,75 @@
       const badge = document.getElementById("userRoleBadge");
       if (badge && user) {
         badge.classList.remove("is-admin", "is-mod");
-        if (role === "admin") { badge.innerHTML = `🛡️ <b>${user.callsign}</b> • Адміністратор`; badge.classList.add("is-admin"); }
-        else if (role === "moderator") { badge.innerHTML = `🛠️ <b>${user.callsign}</b> • Модератор`; badge.classList.add("is-mod"); }
-        else { badge.innerHTML = `👤 <b>${user.callsign}</b> • Пілот`; }
+        if (role === "admin") {
+          badge.innerHTML = `🛡️ <b>${user.callsign}</b> • Адміністратор`;
+          badge.classList.add("is-admin");
+        } else if (role === "moderator") {
+          const modLabel = user.uav === "all" ? "Загальний модератор" : "Модератор";
+          badge.innerHTML = `🛠️ <b>${user.callsign}</b> • ${modLabel}`;
+          badge.classList.add("is-mod");
+        } else {
+          badge.innerHTML = `👤 <b>${user.callsign}</b> • Пілот`;
+        }
       }
     }
-
     function renderUsers() {
       document.getElementById("tabUserCount").innerText = globalUsers.length;
       document.getElementById("userTotalCount").innerText = globalUsers.length;
       const tbody = document.getElementById("usersBody");
-      if (!globalUsers.length) { tbody.innerHTML = '<tr><td colspan="8" class="empty-row">Немає користувачів.</td></tr>'; return; }
+      if (!globalUsers.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-row">Немає користувачів.</td></tr>';
+        return;
+      }
 
       const currentLogin = sessionStorage.getItem("vampire_user");
-      const uavNames = { vampire: "🛸 ВАМПІР", vyriy: "🚁 Вирій 15 Pro", all: "🌐 Усі БпЛА" };
       const roleBadges = { admin: "badge-rep", moderator: "badge-done", pilot: "badge-ok" };
       const roleLabels = { admin: "Адмін", moderator: "Модератор", pilot: "Пілот" };
 
       tbody.innerHTML = globalUsers.map((u, i) => {
         const isSelf = u.login === currentLogin;
         const dis = isSelf ? "disabled" : "";
+        const selStyle = "height:30px; padding:0 6px; font-size:12px; width:auto;";
+        const modTitle = (u.role === "moderator" && u.uav === "all") ? "Заг. модератор" : (roleLabels[u.role] || "Пілот");
+        const u1 = u.uav === "vampire" ? "selected" : "";
+        const u2 = u.uav === "vyriy" ? "selected" : "";
+        const u3 = u.uav === "all" ? "selected" : "";
+        const r1 = u.role === "pilot" ? "selected" : "";
+        const r2 = u.role === "moderator" ? "selected" : "";
+        const r3 = u.role === "admin" ? "selected" : "";
+
         return '<tr>' +
-          `<td>${i + 1}</td><td><b>${u.login}</b></td><td>${u.callsign}</td><td>${u.position || '—'}</td>` +
-          `<td>${uavNames[u.uav] || u.uav}</td>` +
-          `<td><span class="badge ${roleBadges[u.role] || 'badge-ok'}">${roleLabels[u.role] || 'Пілот'}</span></td>` +
-          `<td><select style="height:30px;padding:0 6px;font-size:12px;width:auto;" ${dis} onchange="changeUserRole('${u.login}', this.value)">` +
-          `<option value="pilot" ${u.role==="pilot"?"selected":""}>Пілот</option>` +
-          `<option value="moderator" ${u.role==="moderator"?"selected":""}>Модератор</option>` +
-          `<option value="admin" ${u.role==="admin"?"selected":""}>Адміністратор</option></select></td>` +
+          `<td>${i + 1}</td>` +
+          `<td><b>${u.login}</b></td>` +
+          `<td>${u.callsign}</td>` +
+          `<td>${u.position || '—'}</td>` +
+          `<td><select style="${selStyle}" ${dis} onchange="updateUserAccess('${u.login}', null, this.value)">` +
+          `<option value="vampire" ${u1}>🛸 ВАМПІР</option>` +
+          `<option value="vyriy" ${u2}>🚁 Вирій 15 Pro</option>` +
+          `<option value="all" ${u3}>🌐 Усі БпЛА</option>` +
+          '</select></td>' +
+          `<td><span class="badge ${roleBadges[u.role] || 'badge-ok'}">${modTitle}</span></td>` +
+          `<td><select style="${selStyle}" ${dis} onchange="updateUserAccess('${u.login}', this.value, null)">` +
+          `<option value="pilot" ${r1}>Пілот</option>` +
+          `<option value="moderator" ${r2}>Модератор</option>` +
+          `<option value="admin" ${r3}>Адміністратор</option>` +
+          '</select></td>' +
           `<td>${isSelf ? '—' : `<button type="button" class="btn-del" onclick="deleteUserAccount('${u.login}','${u.callsign}')">✕</button>`}</td>` +
           '</tr>';
       }).join("");
     }
 
-    async function changeUserRole(targetLogin, newRole) {
-      const res = await sendToSheet({ action: "updateUserRole", ...getAuthPayload(), targetLogin, newRole });
-      if (res.status === "unauthorized") alert("❌ Недостатньо прав!"); else await loadData();
+    async function updateUserAccess(targetLogin, newRole, newUav) {
+      const res = await sendToSheet({ action: "updateUserRole", ...getAuthPayload(), targetLogin, newRole, newUav });
+      if (res.status === "unauthorized") alert("❌ Недостатньо прав!");
+      else await loadData();
     }
 
     async function deleteUserAccount(targetLogin, callsign) {
       if (!confirm(`Видалити користувача «${callsign}»?`)) return;
       const res = await sendToSheet({ action: "deleteUser", ...getAuthPayload(), targetLogin });
-      if (res.status === "unauthorized") alert("❌ Недостатньо прав!"); else { delete USERS_MAP[targetLogin]; await loadData(); }
+      if (res.status === "unauthorized") alert("❌ Недостатньо прав!");
+      else { delete USERS_MAP[targetLogin]; await loadData(); }
     }
 
     async function loadData() {
@@ -595,7 +630,13 @@
       if (!serial) { alert("Введіть серійний номер борта!"); return; }
       const btn = document.getElementById("btnAddStock");
       btn.disabled = true; btn.innerText = "Збереження...";
-      const drone = { serial, mvo: document.getElementById("newMvo").value, starlink: document.getElementById("newStarlink").value.trim() || "Не встановлено", battery: document.getElementById("newBattery").value, state: "Боєготовий" };
+      const drone = {
+        serial,
+        mvo: document.getElementById("newMvo").value,
+        starlink: document.getElementById("newStarlink").value.trim() || "Не встановлено",
+        battery: document.getElementById("newBattery").value,
+        state: "Боєготовий"
+      };
       const res = await sendToSheet({ action: "addStock", ...getAuthPayload(), drone });
       if (res.status === "unauthorized") alert("❌ Недостатньо прав!");
       else if (res.status === "exists") alert("Борт вже є в базі!");
@@ -643,7 +684,6 @@
       }).join("");
       updateAdminUI();
     }
-
     function fillFromStock() {
       const stock = allData[activeUav].stock || [];
       const drone = stock.find(d => d.serial === document.getElementById("serialSelect").value);
@@ -680,6 +720,9 @@
 
       tbody.innerHTML = needs.map((n, i) => {
         const st = n.status || "В обробці";
+        const s1 = st === "В обробці" ? "selected" : "";
+        const s2 = st === "На кармані" ? "selected" : "";
+        const s3 = st === "Доставлено" ? "selected" : "";
         return '<tr>' +
           `<td>${needs.length - i}</td><td style="white-space:nowrap;">${formatUaDate(n.date)}</td>` +
           `<td>${n.unit}</td><td><b>${n.crew}</b></td><td>${n.fuel}</td><td>${n.water}</td>` +
@@ -687,9 +730,9 @@
           `<td><span class="badge ${getBadge(st)}">${st}</span></td>` +
           `<td class="mod-col ${canEdit?'':'hidden'}" style="white-space:nowrap;">` +
           `<select style="height:30px;padding:0 8px;font-size:12px;width:auto;" onchange="changeNeedStatus(${n.rowIndex}, this.value)">` +
-          `<option value="В обробці" ${st==="В обробці"?"selected":""}>В обробці</option>` +
-          `<option value="На кармані" ${st==="На кармані"?"selected":""}>На кармані</option>` +
-          `<option value="Доставлено" ${st==="Доставлено"?"selected":""}>Доставлено</option></select></td></tr>`;
+          `<option value="В обробці" ${s1}>В обробці</option>` +
+          `<option value="На кармані" ${s2}>На кармані</option>` +
+          `<option value="Доставлено" ${s3}>Доставлено</option></select></td></tr>`;
       }).join("");
       updateAdminUI();
     }
@@ -709,16 +752,19 @@
       const losses = allData[activeUav].losses || [];
       const ready = stock.filter(d => d.state === "Боєготовий").length;
       const repair = stock.filter(d => d.state !== "Боєготовий").length;
+      const total = stock.length + losses.length;
 
       document.getElementById("statKpis").innerHTML =
-        `<div class="kpi-card"><div class="kpi-val" style="color:#4ade80;">${ready}</div><div class="kpi-lbl">Боєготові борти</div></div>` +
-        `<div class="kpi-card"><div class="kpi-val" style="color:#fbbf24;">${repair}</div><div class="kpi-lbl">На ремонті</div></div>` +
-        `<div class="kpi-card"><div class="kpi-val" style="color:#f87171;">${losses.length}</div><div class="kpi-lbl">Всього втрачено</div></div>` +
-        `<div class="kpi-card"><div class="kpi-val" style="color:#60a5fa;">${stock.length + losses.length}</div><div class="kpi-lbl">Загалом через підрозділ</div></div>`;
+        '<div class="kpi-card"><div class="kpi-val" style="color:#4ade80;">' + ready + '</div><div class="kpi-lbl">Боєготові борти</div></div>' +
+        '<div class="kpi-card"><div class="kpi-val" style="color:#fbbf24;">' + repair + '</div><div class="kpi-lbl">На ремонті</div></div>' +
+        '<div class="kpi-card"><div class="kpi-val" style="color:#f87171;">' + losses.length + '</div><div class="kpi-lbl">Всього втрачено</div></div>' +
+        '<div class="kpi-card"><div class="kpi-val" style="color:#60a5fa;">' + total + '</div><div class="kpi-lbl">Загалом через підрозділ</div></div>';
 
       const renderBox = (title, entries) => {
-        const rows = entries.length ? entries.map(([n, c]) => `<div class="stat-row"><span>${n}</span><span class="stat-count">${c}</span></div>`).join("") : '<div class="empty-row" style="padding:10px;">Немає даних</div>';
-        return `<div class="stat-box"><h4>${title}</h4>${rows}</div>`;
+        const rows = entries.length
+          ? entries.map(([n, c]) => '<div class="stat-row"><span>' + n + '</span><span class="stat-count">' + c + '</span></div>').join("")
+          : '<div class="empty-row" style="padding:10px;">Немає даних</div>';
+        return '<div class="stat-box"><h4>' + title + '</h4>' + rows + '</div>';
       };
 
       document.getElementById("statGrid").innerHTML =
@@ -735,11 +781,16 @@
       form.append("file", file);
 
       const gDomain = ["www", "googleapis", "com"].join(".");
-      const res = await fetch("https://" + gDomain + "/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink", { method: "POST", headers: { Authorization: "Bearer " + driveToken }, body: form });
+      const res = await fetch("https://" + gDomain + "/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink", {
+        method: "POST", headers: { Authorization: "Bearer " + driveToken }, body: form
+      });
       if (!res.ok) throw new Error("Помилка Google Диску (" + res.status + ")");
       const up = await res.json();
 
-      await fetch("https://" + gDomain + "/drive/v3/files/" + up.id + "/permissions", { method: "POST", headers: { Authorization: "Bearer " + driveToken, "Content-Type": "application/json" }, body: JSON.stringify({ role: "reader", type: "anyone" }) });
+      await fetch("https://" + gDomain + "/drive/v3/files/" + up.id + "/permissions", {
+        method: "POST", headers: { Authorization: "Bearer " + driveToken, "Content-Type": "application/json" },
+        body: JSON.stringify({ role: "reader", type: "anyone" })
+      });
       return up.webViewLink;
     }
 
@@ -747,15 +798,16 @@
       const losses = allData[activeUav].losses || [];
       if (!losses.length) { alert("Таблиця порожня."); return; }
       const headers = ["№", "Час", "МВО", "Позиція", "Екіпаж", "Борт №", "Starlink", "Зв'язок/Антена", "Батарея", "Мета", "Координати", "Причина", "Статус", "Обставини", "Відео"];
-      let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"><style>table{border-collapse:collapse;font-family:Arial;}th,td{border:1px solid #000;padding:6px;}th{background:#d9d9d9;font-weight:bold;}</style></head><body><table><thead><tr>' + headers.map(h => `<th>${h}</th>`).join("") + '</tr></thead><tbody>';
+      let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"><style>table{border-collapse:collapse;font-family:Arial;}th,td{border:1px solid #000;padding:6px;}th{background:#d9d9d9;font-weight:bold;}</style></head><body><table><thead><tr>';
+      html += headers.map(h => '<th>' + h + '</th>').join("") + '</tr></thead><tbody>';
       losses.forEach((r, i) => {
         const vals = [losses.length - i, formatDisplayDate(r.incidentTime), r.mvo, r.unit, r.crew, r.serial, r.starlink, r.techSpec, r.batteryType, r.mission, r.coords, r.reason, r.status, r.details, r.videoUrl];
-        html += '<tr>' + vals.map(v => `<td>${String(v || "").replace(/\n/g, "<br>")}</td>`).join("") + '</tr>';
+        html += '<tr>' + vals.map(v => '<td>' + String(v || "").replace(/\n/g, "<br>") + '</td>').join("") + '</tr>';
       });
       html += '</tbody></table></body></html>';
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob(["\uFEFF" + html], { type: "application/vnd.ms-excel;charset=utf-8;" }));
-      a.download = `Втрати_${activeUav.toUpperCase()}_${new Date().toISOString().slice(0, 10)}.xls`;
+      a.download = "Втрати_" + activeUav.toUpperCase() + "_" + new Date().toISOString().slice(0, 10) + ".xls";
       a.click();
     }
     loadData();
@@ -763,7 +815,10 @@
     document.getElementById('lossForm').addEventListener('submit', async function(e) {
       e.preventDefault();
       const btn = document.getElementById('btn'), msg = document.getElementById('msg'), waBtn = document.getElementById('waBtn'), fileInput = document.getElementById('mediaFile');
-      if (fileInput.files.length > 0 && fileInput.files[0].size > 100 * 1024 * 1024) { alert("Макс. розмір відео — 100 МБ!"); return; }
+      if (fileInput.files.length > 0 && fileInput.files[0].size > 100 * 1024 * 1024) {
+        alert("Макс. розмір відео — 100 МБ!");
+        return;
+      }
 
       btn.disabled = true; btn.innerText = "⏳ Обробка рапорту..."; msg.innerText = ""; waBtn.classList.add("hidden");
       const r = {
@@ -818,7 +873,8 @@
 
       try {
         await sendToSheet({ action: "addNeed", uav: activeUav, record: n });
-        const lines = [`📦 *ПОТРЕБА НА ПОЗИЦІЮ (${activeUav === "vyriy" ? "Вирій 15 Pro" : "ВАМПІР"})*`, "• *Позиція:* " + n.unit, "• *Дата:* " + n.date, "• *Подав:* " + n.crew, "• *⛽ Паливо:* " + n.fuel, "• *💧 Вода:* " + n.water, "• *🥫 Їжа:* " + n.food, "• *🛠️ Розхідники:* " + n.consumables, "• *⚡ Обладнання:* " + n.equipment];
+        const uavLabel = activeUav === "vyriy" ? "Вирій 15 Pro" : "ВАМПІР";
+        const lines = ["📦 *ПОТРЕБА НА ПОЗИЦІЮ (" + uavLabel + ")*", "• *Позиція:* " + n.unit, "• *Дата:* " + n.date, "• *Подав:* " + n.crew, "• *⛽ Паливо:* " + n.fuel, "• *💧 Вода:* " + n.water, "• *🥫 Їжа:* " + n.food, "• *🛠️ Розхідники:* " + n.consumables, "• *⚡ Обладнання:* " + n.equipment];
         waBtn.href = "https://" + ["api", "whatsapp", "com"].join(".") + "/send?text=" + encodeURIComponent(lines.join("\n"));
         waBtn.classList.remove("hidden");
         msg.style.color = "#4ade80"; msg.innerText = "✅ Потребу збережено!";
