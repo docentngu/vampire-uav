@@ -189,6 +189,15 @@
     .btn-export { background: var(--ok-soft); color: #34d399; border-color: rgba(16, 185, 129, 0.35); }
     .btn-import { background: rgba(59, 130, 246, 0.16); color: #93c5fd; border-color: rgba(96, 165, 250, 0.42); }
     .btn-del { background: var(--danger-soft); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.32); padding: 5px 9px; font-size: 11.5px; margin: 0; width: auto; min-height: 32px; box-shadow: none; }
+    .btn-assign {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: rgba(59, 130, 246, 0.15); color: #93c5fd;
+      border: 1px solid rgba(96, 165, 250, 0.36);
+      padding: 3px 8px; font-size: 11px; font-weight: 600;
+      margin: 0 0 0 8px; width: auto; min-height: 24px; border-radius: 999px; box-shadow: none;
+      vertical-align: middle;
+    }
+    .btn-assign:hover { background: rgba(59, 130, 246, 0.28); border-color: rgba(147, 197, 253, 0.72); color: #eff6ff; box-shadow: none; }
     .btn-logout { background: transparent; color: var(--ink-2); border: 1px solid var(--line); padding: 6px 11px; font-size: 12.5px; width: auto; margin-top: 0; min-height: 34px; box-shadow: none; }
     .wa-link {
       display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -365,7 +374,7 @@
       animation: modalFadeIn 0.16s ease-out;
     }
     .modal-card {
-      width: 100%; max-width: 430px; background: var(--bg-surface); border: 1px solid var(--line-strong);
+      width: 100%; max-width: 450px; background: var(--bg-surface); border: 1px solid var(--line-strong);
       border-radius: var(--r-xl); padding: 22px; box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75);
       animation: modalScaleIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
     }
@@ -965,6 +974,57 @@
   </div>
 </div>
 
+<div id="vacancyAssignModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="vacancyAssignTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-icon is-ready">
+        <svg class="ico ico-lg"><use href="#i-plus"/></svg>
+      </div>
+      <div>
+        <div class="modal-title" id="vacancyAssignTitle">Призначення на вакантну посаду</div>
+        <div class="modal-sub" id="vacancyAssignPosition">—</div>
+      </div>
+    </div>
+
+    <div class="modal-body">
+      <div class="modal-row">
+        <span>Відділення</span>
+        <strong id="vacancyAssignUnit" style="text-align:right; max-width:250px;">—</strong>
+      </div>
+      <div>
+        <label for="vacancyCategorySelect">Категорія *</label>
+        <select id="vacancyCategorySelect" style="height:38px;">
+          <option value="моб.">моб.</option>
+          <option value="кадр.">кадр.</option>
+          <option value="серж.">серж.</option>
+          <option value="контр.">контр.</option>
+        </select>
+      </div>
+      <div>
+        <label for="vacancyPersonInput">Звання, ПІБ та № (Г-... / РНОКПП) *</label>
+        <input type="text" id="vacancyPersonInput" style="height:38px;" placeholder="солдата ІВАНОВА Івана Івановича (Г-123456)">
+      </div>
+      <div>
+        <label for="vacancyStatusSelect">Статус перебування *</label>
+        <select id="vacancyStatusSelect" style="height:38px;">
+          <option value="В/Ч">В/Ч</option>
+          <option value='ОТУ"ДОНЕЦЬК"'>ОТУ"ДОНЕЦЬК"</option>
+          <option value="ВІДРЯДЖЕННЯ">ВІДРЯДЖЕННЯ</option>
+          <option value="ХВОРИЙ">ХВОРИЙ</option>
+          <option value="ВІДПУСТКА">ВІДПУСТКА</option>
+          <option value="__CUSTOM__">Інше (ввести вручну)...</option>
+        </select>
+        <input type="text" id="vacancyStatusCustomInput" class="hidden" style="margin-top:8px; height:38px;" placeholder="Введіть статус / місце перебування">
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn-modal-cancel" id="vacancyCancelBtn">Скасувати</button>
+      <button type="button" class="btn-modal-ok" id="vacancyOkBtn">Призначити</button>
+    </div>
+  </div>
+</div>
+
 <script type="module">
   const host = ["www", "gstatic", "com"].join(".");
   const base = "https://" + host + "/firebasejs/10.12.2/";
@@ -1475,6 +1535,13 @@
     return "badge-done";
   }
 
+  function isVacancyRow(p) {
+    const person = String(p?.person || "").trim().toUpperCase();
+    const cat = String(p?.category || "").trim().toUpperCase();
+    const st = String(p?.status || "").trim().toUpperCase();
+    return person === "ВАКАНСІЯ" || person === "—" || !person || cat === "ВАКАНСІЯ" || st === "ВАКАНСІЯ";
+  }
+
   function renderPersonnel() {
     const qRaw = (document.getElementById("personnelSearch")?.value || "").trim().toLowerCase().replace(/\s+/g, " ");
     const tokens = qRaw ? qRaw.split(" ") : [];
@@ -1503,6 +1570,14 @@
       const badgeClass = getPersonnelStatusBadge(currentStatus);
       const badgeHtml = '<span class="badge ' + badgeClass + '">' + escapeHtml(currentStatus) + '</span>';
 
+      const isVac = isVacancyRow(p);
+      const personCellHtml = isVac && canEdit
+        ? '<b>' + escapeHtml(p.person || 'ВАКАНСІЯ') + '</b>' +
+          '<button type="button" class="btn-assign" title="Призначити особовий склад на вакансію" onclick="assignVacancyModal(\'' + p.id + '\')">' +
+            iconSvg("plus", "ico ico-sm") + ' Призначити' +
+          '</button>'
+        : '<b>' + escapeHtml(p.person || '—') + '</b>';
+
       const statusCellHtml = canEdit
         ? '<button type="button" class="status-pill-btn ' + badgeClass + '" title="Натисніть, щоб змінити статус" onclick="editPersonnelStatusModal(\'' + p.id + '\')">' +
             escapeHtml(currentStatus) +
@@ -1517,7 +1592,7 @@
         '<td>' + (i + 1) + '</td>' +
         '<td>' + escapeHtml(p.unit || '—') + '</td>' +
         '<td>' + escapeHtml(p.category || '—') + '</td>' +
-        '<td><b>' + escapeHtml(p.person || '—') + '</b></td>' +
+        '<td>' + personCellHtml + '</td>' +
         '<td>' + statusCellHtml + '</td>' +
         '<td>' + escapeHtml(p.position || '—') + '</td>' +
         '<td>' + escapeHtml(p.code || '—') + '</td>' +
@@ -1528,6 +1603,82 @@
       '</tr>';
     }).join("");
   }
+
+  function openVacancyAssignModal(rec) {
+    return new Promise((resolve) => {
+      const backdrop = document.getElementById("vacancyAssignModal");
+      const catSel = document.getElementById("vacancyCategorySelect");
+      const personInp = document.getElementById("vacancyPersonInput");
+      const statusSel = document.getElementById("vacancyStatusSelect");
+      const statusCustom = document.getElementById("vacancyStatusCustomInput");
+      const okBtn = document.getElementById("vacancyOkBtn");
+      const cancelBtn = document.getElementById("vacancyCancelBtn");
+
+      document.getElementById("vacancyAssignUnit").textContent = rec.unit || "—";
+      document.getElementById("vacancyAssignPosition").textContent = rec.position || "—";
+      catSel.value = ["моб.", "кадр.", "серж.", "контр."].includes(rec.category) ? rec.category : "моб.";
+      personInp.value = "";
+      statusSel.value = "В/Ч";
+      statusCustom.classList.add("hidden");
+      statusCustom.value = "";
+
+      const cleanup = (result) => {
+        backdrop.classList.add("hidden");
+        statusSel.removeEventListener("change", onStatusChange);
+        okBtn.removeEventListener("click", onOk);
+        cancelBtn.removeEventListener("click", onCancel);
+        backdrop.removeEventListener("click", onBackdrop);
+        document.removeEventListener("keydown", onKey);
+        resolve(result);
+      };
+
+      const onStatusChange = () => {
+        statusCustom.classList.toggle("hidden", statusSel.value !== "__CUSTOM__");
+        if (statusSel.value === "__CUSTOM__") statusCustom.focus();
+      };
+
+      const onOk = () => {
+        const person = personInp.value.trim();
+        const status = statusSel.value === "__CUSTOM__" ? statusCustom.value.trim() : statusSel.value;
+        if (!person) { personInp.focus(); return; }
+        if (!status) { statusCustom.focus(); return; }
+        cleanup({ category: catSel.value, person, status });
+      };
+
+      const onCancel = () => cleanup(null);
+      const onBackdrop = (e) => { if (e.target === backdrop) cleanup(null); };
+      const onKey = (e) => {
+        if (e.key === "Escape") cleanup(null);
+        if (e.key === "Enter" && document.activeElement !== cancelBtn) onOk();
+      };
+
+      statusSel.addEventListener("change", onStatusChange);
+      okBtn.addEventListener("click", onOk);
+      cancelBtn.addEventListener("click", onCancel);
+      backdrop.addEventListener("click", onBackdrop);
+      document.addEventListener("keydown", onKey);
+
+      backdrop.classList.remove("hidden");
+      personInp.focus();
+    });
+  }
+
+  window.assignVacancyModal = async (docId) => {
+    const rec = allPersonnel.find(p => p.id === docId);
+    if (!rec) return;
+    const assigned = await openVacancyAssignModal(rec);
+    if (!assigned) return;
+    try {
+      await updateDoc(doc(db, "personnel", docId), {
+        category: assigned.category,
+        person: assigned.person,
+        status: assigned.status,
+        updatedAt: Date.now()
+      });
+    } catch (err) {
+      alert("Помилка призначення на вакансію: " + (err.message || err));
+    }
+  };
 
   function openPersonnelStatusModal({ person, fromStatus }) {
     return new Promise((resolve) => {
