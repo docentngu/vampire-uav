@@ -65,9 +65,6 @@
     }
 
     .mono,
-    td:nth-child(2),
-    td:nth-child(6),
-    td:nth-child(7),
     .kpi-val,
     .tab-count,
     .stat-count {
@@ -83,7 +80,6 @@
     .ico-lg { width: 20px; height: 20px; vertical-align: 0; }
     .ico-sm { width: 14px; height: 14px; }
 
-    /* Header */
     .topbar {
       width: 100%;
       display: flex; justify-content: space-between; align-items: center;
@@ -111,10 +107,9 @@
       padding: 3px; border-radius: var(--r-md); border: 1px solid var(--line);
     }
 
-    /* Sticky Navigation */
     .nav-tabs {
       width: 100%;
-      display: flex; gap: 4px; margin-bottom: 18px; flex-wrap: wrap;
+      display: flex; gap: 5px; margin-bottom: 18px; flex-wrap: wrap;
       background: rgba(12, 17, 26, 0.9);
       padding: 6px; border-radius: var(--r-lg); border: 1px solid var(--line);
       position: sticky; top: 8px; z-index: 30; backdrop-filter: blur(12px);
@@ -122,24 +117,15 @@
     .tab-btn {
       display: inline-flex; align-items: center; gap: 7px; width: auto; margin-top: 0;
       padding: 8px 13px; font-size: 13px; font-weight: 500; white-space: nowrap; flex-shrink: 0;
-      background: transparent; color: var(--ink-2); border: 1px solid transparent;
-      border-radius: var(--r-sm); text-transform: none; letter-spacing: 0; box-shadow: none;
-      cursor: pointer; transition: color 0.14s ease, background 0.14s ease, border-color 0.14s ease;
-    }
-    .tab-btn:hover { color: var(--ink); background: rgba(255, 255, 255, 0.04); }
-    .tab-btn.active {
-      background: var(--accent-soft); color: #93c5fd; border-color: rgba(59, 130, 246, 0.35); font-weight: 600;
-    }
-    .tab-btn.active-red {
-      background: var(--danger-soft); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); font-weight: 600;
+      background: rgba(17, 25, 39, 0.92); color: var(--ink); border: 1px solid var(--line-strong);
+      border-radius: var(--r-sm); text-transform: none; letter-spacing: 0; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      cursor: pointer; transition: color 0.14s ease, background 0.14s ease, border-color 0.14s ease, transform 0.1s ease, box-shadow 0.14s ease;
     }
     .tab-count {
       font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 999px;
       background: rgba(255, 255, 255, 0.07); color: var(--ink-2);
     }
-    .tab-btn.active .tab-count, .tab-btn.active-red .tab-count { color: var(--ink); background: rgba(255, 255, 255, 0.12); }
 
-    /* Cards */
     .container, .table-container {
       width: 100%;
       background: var(--bg-surface);
@@ -152,28 +138,28 @@
       display: flex; align-items: center; justify-content: flex-start; gap: 9px;
       margin: 0 0 20px; padding-bottom: 14px; border-bottom: 1px solid var(--line);
       color: var(--ink); font-size: 16px; font-weight: 700; letter-spacing: -0.01em;
-      text-transform: none;
     }
     h3 {
       display: inline-flex; align-items: center; gap: 8px; margin: 0;
       font-size: 14px; font-weight: 700; letter-spacing: -0.01em; color: var(--ink);
-      text-transform: none;
     }
 
-    /* Inputs */
     label {
       display: block; margin-bottom: 6px; font-size: 11.5px; font-weight: 600;
-      color: var(--ink-2); letter-spacing: 0.01em; text-transform: none;
+      color: var(--ink-2); letter-spacing: 0.01em;
     }
-    input, select {
-      width: 100%; min-width: 0; height: 42px; padding: 0 12px;
+    input, select, textarea {
+      width: 100%; min-width: 0; padding: 0 12px;
       background: var(--bg-input); border: 1px solid var(--line);
-      border-radius: var(--r-sm); color: var(--ink); font-size: 14px;
+      border-radius: var(--r-sm); color: var(--ink); font-size: 13.5px;
+      font-family: inherit;
       transition: border-color 0.14s ease, box-shadow 0.14s ease;
     }
-    input::placeholder { color: var(--ink-3); }
-    input:hover:not([readonly]), select:hover:not(.locked-field) { border-color: var(--line-strong); }
-    input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible {
+    input, select { height: 42px; }
+    textarea { min-height: 110px; padding: 10px 12px; resize: vertical; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; }
+    input::placeholder, textarea::placeholder { color: var(--ink-3); }
+    input:hover:not([readonly]), select:hover:not(.locked-field), textarea:hover { border-color: var(--line-strong); }
+    input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible {
       outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
     }
     input[type="file"] { padding: 7px 10px; font-size: 12px; color: var(--ink-2); }
@@ -183,36 +169,32 @@
     optgroup { background: var(--bg-surface); color: var(--ink-2); }
     option { background: var(--bg-surface); color: var(--ink); }
 
-    /* Buttons */
     button {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       width: 100%; margin-top: 20px; padding: 12px 16px; min-height: 42px;
-      background: var(--danger); color: #fff; border: 1px solid rgba(255, 255, 255, 0.08);
+      background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff;
+      border: 1px solid rgba(254, 202, 202, 0.22);
       border-radius: var(--r-sm); font-size: 13.5px; font-weight: 600;
-      cursor: pointer; text-transform: none; letter-spacing: 0; touch-action: manipulation;
-      transition: background 0.14s ease, transform 0.08s ease;
+      cursor: pointer; touch-action: manipulation;
+      box-shadow: 0 8px 22px rgba(220, 38, 38, 0.32);
+      transition: background 0.14s ease, transform 0.08s ease, box-shadow 0.14s ease, border-color 0.14s ease;
     }
-    button:hover:not(:disabled) { background: #dc2626; }
     button:active:not(:disabled) { transform: translateY(1px); }
-    button:disabled { background: var(--bg-surface-2); color: var(--ink-3); border-color: var(--line); cursor: not-allowed; }
+    button:disabled { background: var(--bg-surface-2); color: var(--ink-3); border-color: var(--line); box-shadow: none; cursor: not-allowed; }
 
-    .btn-add { background: var(--accent); margin-top: 14px; }
-    .btn-add:hover:not(:disabled) { background: #2563eb; }
-    .btn-amber { background: var(--warn); color: #090d14; }
-    .btn-amber:hover:not(:disabled) { background: #eab308; }
-    .btn-small { width: auto; margin-top: 0; padding: 7px 12px; font-size: 12.5px; min-height: 36px; }
-    .btn-export { background: var(--ok-soft); color: #34d399; border-color: rgba(16, 185, 129, 0.3); }
-    .btn-export:hover:not(:disabled) { background: rgba(16, 185, 129, 0.22); }
-    .btn-del { background: var(--danger-soft); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.28); padding: 5px 9px; font-size: 11.5px; margin: 0; width: auto; min-height: 32px; }
-    .btn-logout { background: transparent; color: var(--ink-2); border: 1px solid var(--line); padding: 6px 11px; font-size: 12.5px; width: auto; margin-top: 0; min-height: 34px; }
-    .btn-logout:hover:not(:disabled) { color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); background: var(--danger-soft); }
+    .btn-add { background: linear-gradient(135deg, #3b82f6, #1d4ed8); border-color: rgba(191, 219, 254, 0.22); box-shadow: 0 8px 22px rgba(37, 99, 235, 0.32); margin-top: 14px; }
+    .btn-amber { background: linear-gradient(135deg, #fbbf24, #d97706); border-color: rgba(254, 243, 199, 0.3); box-shadow: 0 8px 22px rgba(217, 119, 6, 0.28); color: #090d14; }
+    .btn-small { width: auto; margin-top: 0; padding: 7px 12px; font-size: 12.5px; min-height: 36px; box-shadow: none; }
+    .btn-export { background: var(--ok-soft); color: #34d399; border-color: rgba(16, 185, 129, 0.35); }
+    .btn-import { background: rgba(59, 130, 246, 0.16); color: #93c5fd; border-color: rgba(96, 165, 250, 0.42); }
+    .btn-del { background: var(--danger-soft); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.32); padding: 5px 9px; font-size: 11.5px; margin: 0; width: auto; min-height: 32px; box-shadow: none; }
+    .btn-logout { background: transparent; color: var(--ink-2); border: 1px solid var(--line); padding: 6px 11px; font-size: 12.5px; width: auto; margin-top: 0; min-height: 34px; box-shadow: none; }
     .wa-link {
       display: flex; align-items: center; justify-content: center; gap: 8px;
       background: #15803d; color: #fff; padding: 12px; border-radius: var(--r-sm);
       text-decoration: none; font-weight: 600; font-size: 13.5px; margin-top: 12px;
     }
 
-    /* Grids & Panels */
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 18px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
     .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
@@ -250,8 +232,9 @@
       h2 { font-size: 15px; margin-bottom: 16px; }
       .grid-3, .grid-4, .grid-5 { grid-template-columns: minmax(0, 1fr); gap: 12px; }
       .span-2 { grid-column: span 1; }
-      input, select { height: 44px; font-size: 16px; }
-      .table-actions .btn-small { width: 100%; }
+      input, select, textarea { font-size: 16px; }
+      input, select { height: 44px; }
+      .table-actions .btn-small, .table-actions input, .table-actions select { width: 100%; }
     }
 
     .panel-dashed {
@@ -259,8 +242,8 @@
       border: 1px dashed var(--line-strong); margin-bottom: 16px;
     }
     .panel-title { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: var(--ink-2); margin-bottom: 12px; }
+    .hint-text { font-size: 12px; color: var(--ink-3); margin-top: 6px; }
 
-    /* Status Dots & Badges */
     .badge {
       display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
       border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap;
@@ -278,7 +261,6 @@
     .user-badge.is-admin { border-color: rgba(245, 158, 11, 0.4); color: #fbbf24; }
     .user-badge.is-mod { border-color: rgba(168, 85, 247, 0.4); color: #e9d5ff; }
 
-    /* Tables */
     .table-actions {
       display: flex; justify-content: space-between; align-items: center;
       padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap; gap: 10px;
@@ -290,11 +272,10 @@
       font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
       padding: 11px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; z-index: 2;
     }
-    td { padding: 10px 14px; border-bottom: 1px solid rgba(148, 163, 184, 0.08); vertical-align: middle; max-width: 260px; overflow-wrap: break-word; }
+    td { padding: 10px 14px; border-bottom: 1px solid rgba(148, 163, 184, 0.08); vertical-align: middle; max-width: 300px; overflow-wrap: break-word; }
     th:first-child, td:first-child { width: 1%; white-space: nowrap; text-align: center; color: var(--ink-3); }
     tbody tr:hover td { background: rgba(255, 255, 255, 0.025); }
 
-    /* Stats */
     .stat-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
     @media (max-width: 900px) { .stat-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 500px) { .stat-kpis { grid-template-columns: minmax(0, 1fr); } }
@@ -316,7 +297,6 @@
     a.vid-link { color: #38bdf8; text-decoration: none; font-weight: 600; }
     a.vid-link:hover { text-decoration: underline; }
 
-    /* Auth */
     .auth-screen {
       position: fixed; inset: 0; background: rgba(6, 9, 14, 0.92); backdrop-filter: blur(10px);
       display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 16px; overflow-y: auto;
@@ -333,7 +313,6 @@
     .auth-title { font-size: 16px; font-weight: 700; }
     .auth-err { color: #fca5a5; font-size: 12.5px; font-weight: 500; margin-top: 10px; min-height: 18px; }
 
-    /* Confirm Modal */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(4, 7, 12, 0.76); backdrop-filter: blur(8px);
       display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 3000;
@@ -350,143 +329,73 @@
       display: flex; align-items: center; justify-content: center;
       background: var(--warn-soft); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35);
     }
-    .modal-icon.is-ready {
-      background: var(--ok-soft); color: #34d399; border-color: rgba(16, 185, 129, 0.35);
-    }
+    .modal-icon.is-ready { background: var(--ok-soft); color: #34d399; border-color: rgba(16, 185, 129, 0.35); }
     .modal-title { font-size: 15px; font-weight: 700; color: var(--ink); }
     .modal-sub { font-size: 12px; color: var(--ink-2); margin-top: 2px; }
-    .modal-body {
-      background: var(--bg-input); border: 1px solid var(--line); border-radius: var(--r-lg);
-      padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
-    }
+    .modal-body { background: var(--bg-input); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
     .modal-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; flex-wrap: wrap; }
     .modal-row > span { color: var(--ink-2); }
     .modal-transition { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .modal-arrow { color: var(--ink-3); font-weight: 700; }
     .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
     .modal-actions button { margin-top: 0; padding: 10px 14px; font-size: 13px; }
-    .btn-modal-cancel { background: var(--bg-surface-2); color: var(--ink-2); border: 1px solid var(--line); }
-    .btn-modal-cancel:hover:not(:disabled) { background: rgba(255, 255, 255, 0.06); color: var(--ink); }
-    .btn-modal-ok { background: var(--accent); color: #fff; }
-    .btn-modal-ok:hover:not(:disabled) { background: #2563eb; }
-    .btn-modal-ok.is-repair { background: var(--warn); color: #090d14; }
-    .btn-modal-ok.is-repair:hover:not(:disabled) { background: #eab308; }
+    .btn-modal-cancel { background: var(--bg-surface-2); color: var(--ink-2); border: 1px solid var(--line); box-shadow: none; }
+    .btn-modal-ok { background: var(--accent); color: #fff; box-shadow: none; }
+    .btn-modal-ok.is-repair { background: var(--warn); color: #090d14; box-shadow: none; }
+
+    /* Кольорова підсвітка активних вкладок та hover */
+    .nav-tabs .tab-btn.active,
+    .nav-tabs .tab-btn.active:hover {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.42), rgba(29, 78, 216, 0.28));
+      border-color: rgba(96, 165, 250, 0.85);
+      color: #dbeafe;
+      box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.38), 0 8px 22px rgba(37, 99, 235, 0.34);
+    }
+    .nav-tabs .tab-btn.active-red,
+    .nav-tabs .tab-btn.active-red:hover {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.42), rgba(185, 28, 28, 0.28));
+      border-color: rgba(248, 113, 113, 0.85);
+      color: #fee2e2;
+      box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.38), 0 8px 22px rgba(220, 38, 38, 0.34);
+    }
+    .nav-tabs .tab-btn:hover {
+      background: rgba(30, 41, 59, 0.95);
+      border-color: rgba(148, 163, 184, 0.55);
+      color: #f8fafc;
+      transform: translateY(-1px);
+    }
+    .uav-switch .tab-btn:not(.active) { background: rgba(15, 23, 42, 0.85); color: var(--ink-2); border: 1px solid var(--line); }
+    .uav-switch .tab-btn.active,
+    .uav-switch .tab-btn.active:hover {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.48), rgba(29, 78, 216, 0.32));
+      border-color: rgba(147, 197, 253, 0.9);
+      color: #eff6ff;
+      box-shadow: 0 0 16px rgba(59, 130, 246, 0.36);
+    }
+    button:not(:disabled):hover {
+      background: linear-gradient(135deg, #f87171, #dc2626);
+      border-color: rgba(254, 202, 202, 0.45);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(220, 38, 38, 0.45);
+    }
+    .btn-add:not(:disabled):hover {
+      background: linear-gradient(135deg, #60a5fa, #2563eb);
+      border-color: rgba(191, 219, 254, 0.45);
+      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.48);
+    }
+    .btn-amber:not(:disabled):hover {
+      background: linear-gradient(135deg, #fcd34d, #f59e0b);
+      border-color: rgba(254, 243, 199, 0.55);
+      color: #090d14;
+      box-shadow: 0 10px 26px rgba(217, 119, 6, 0.45);
+    }
+    .btn-export:not(:disabled):hover { background: rgba(16, 185, 129, 0.26); border-color: rgba(52, 211, 153, 0.72); color: #a7f3d0; box-shadow: 0 0 16px rgba(16, 185, 129, 0.3); }
+    .btn-import:not(:disabled):hover { background: rgba(59, 130, 246, 0.26); border-color: rgba(147, 197, 253, 0.72); color: #dbeafe; box-shadow: 0 0 16px rgba(59, 130, 246, 0.3); }
+    .btn-del:not(:disabled):hover { background: rgba(239, 68, 68, 0.28); border-color: rgba(248, 113, 113, 0.72); color: #fecaca; box-shadow: none; }
+    .btn-logout:not(:disabled):hover { background: var(--danger-soft); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; box-shadow: none; }
 
     @keyframes modalFadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes modalScaleIn { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
-    
-    /* Виразніші вкладки та кнопки поверх базових стилів */
-  .nav-tabs .tab-btn {
-    background: rgba(17, 25, 39, 0.92);
-    color: var(--ink);
-    border: 1px solid var(--line-strong);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  }
-  .nav-tabs .tab-btn:hover {
-    background: rgba(30, 41, 59, 0.96);
-    border-color: rgba(148, 163, 184, 0.45);
-  }
-  .nav-tabs .tab-btn.active {
-    background: linear-gradient(135deg, rgba(59, 130, 246, 0.34), rgba(29, 78, 216, 0.24));
-    color: #dbeafe;
-    border-color: rgba(96, 165, 250, 0.72);
-    box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.25);
-  }
-  .nav-tabs .tab-btn.active-red {
-    background: linear-gradient(135deg, rgba(239, 68, 68, 0.34), rgba(185, 28, 28, 0.24));
-    color: #fee2e2;
-    border-color: rgba(248, 113, 113, 0.72);
-    box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.25);
-  }
-
-  .uav-switch .tab-btn:not(.active) {
-    background: rgba(15, 23, 42, 0.85);
-    color: var(--ink-2);
-    border: 1px solid var(--line);
-  }
-
-  button {
-    background: linear-gradient(135deg, #ef4444, #b91c1c);
-    border-color: rgba(254, 202, 202, 0.22);
-    box-shadow: 0 8px 22px rgba(220, 38, 38, 0.32);
-  }
-  .btn-add {
-    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-    border-color: rgba(191, 219, 254, 0.22);
-    box-shadow: 0 8px 22px rgba(37, 99, 235, 0.32);
-  }
-  .btn-amber {
-    background: linear-gradient(135deg, #fbbf24, #d97706);
-    border-color: rgba(254, 243, 199, 0.3);
-    box-shadow: 0 8px 22px rgba(217, 119, 6, 0.28);
-  }
-
-/* Кольорова підсвітка при наведенні (без «сірого» перебиття) */
-  .nav-tabs .tab-btn:hover {
-    background: rgba(30, 41, 59, 0.95);
-    border-color: rgba(148, 163, 184, 0.55);
-    color: #f8fafc;
-    box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.22), 0 6px 18px rgba(15, 23, 42, 0.5);
-    transform: translateY(-1px);
-  }
-  .nav-tabs .tab-btn.active,
-  .nav-tabs .tab-btn.active:hover {
-    background: linear-gradient(135deg, rgba(59, 130, 246, 0.42), rgba(29, 78, 216, 0.28));
-    border-color: rgba(96, 165, 250, 0.85);
-    color: #dbeafe;
-    box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.38), 0 8px 22px rgba(37, 99, 235, 0.34);
-  }
-  .nav-tabs .tab-btn.active-red,
-  .nav-tabs .tab-btn.active-red:hover {
-    background: linear-gradient(135deg, rgba(239, 68, 68, 0.42), rgba(185, 28, 28, 0.28));
-    border-color: rgba(248, 113, 113, 0.85);
-    color: #fee2e2;
-    box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.38), 0 8px 22px rgba(220, 38, 38, 0.34);
-  }
-
-  .uav-switch .tab-btn:hover {
-    background: rgba(30, 41, 59, 0.95);
-    border-color: rgba(96, 165, 250, 0.65);
-    color: #fff;
-    box-shadow: 0 0 14px rgba(59, 130, 246, 0.3);
-  }
-  .uav-switch .tab-btn.active,
-  .uav-switch .tab-btn.active:hover {
-    background: linear-gradient(135deg, rgba(59, 130, 246, 0.48), rgba(29, 78, 216, 0.32));
-    border-color: rgba(147, 197, 253, 0.9);
-    color: #eff6ff;
-    box-shadow: 0 0 16px rgba(59, 130, 246, 0.36);
-  }
-
-  button:not(:disabled):hover {
-    background: linear-gradient(135deg, #f87171, #dc2626);
-    border-color: rgba(254, 202, 202, 0.45);
-    transform: translateY(-1px);
-    box-shadow: 0 10px 26px rgba(220, 38, 38, 0.45);
-  }
-  .btn-add:not(:disabled):hover {
-    background: linear-gradient(135deg, #60a5fa, #2563eb);
-    border-color: rgba(191, 219, 254, 0.45);
-    box-shadow: 0 10px 26px rgba(37, 99, 235, 0.48);
-  }
-  .btn-amber:not(:disabled):hover {
-    background: linear-gradient(135deg, #fcd34d, #f59e0b);
-    border-color: rgba(254, 243, 199, 0.55);
-    color: #090d14;
-    box-shadow: 0 10px 26px rgba(217, 119, 6, 0.45);
-  }
-  .btn-export:not(:disabled):hover {
-    background: rgba(16, 185, 129, 0.26);
-    border-color: rgba(52, 211, 153, 0.72);
-    color: #a7f3d0;
-    box-shadow: 0 0 16px rgba(16, 185, 129, 0.3);
-  }
-  .btn-del:not(:disabled):hover {
-    background: rgba(239, 68, 68, 0.28);
-    border-color: rgba(248, 113, 113, 0.72);
-    color: #fecaca;
-    box-shadow: 0 0 12px rgba(239, 68, 68, 0.28);
-  }
   </style>
 </head>
 <body>
@@ -503,6 +412,7 @@
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3m0 0l-4 4m4-4l4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.4L3 16m0-4a9 9 0 0 1 15.5-6.4L21 8"/><path d="M3 21v-5h5M21 3v5h-5"/></symbol>
   <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></symbol>
   <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></symbol>
@@ -555,7 +465,7 @@
         <label>Код доступу (визначає БпЛА та роль) *</label>
         <input type="password" id="regCode" placeholder="Код від адміністратора">
       </div>
-      <button type="button" id="btnRegSubmit" onclick="registerNewUser()" style="margin-top:6px; background:#059669;">Зареєструватися</button>
+      <button type="button" id="btnRegSubmit" onclick="registerNewUser()" style="margin-top:6px; background:linear-gradient(135deg,#10b981,#059669);">Зареєструватися</button>
     </div>
     <div id="authErr" class="auth-err"></div>
     <div style="margin-top:14px; padding-top:10px; border-top:1px solid var(--line); font-size:11.5px; color:var(--ink-3);">
@@ -592,6 +502,7 @@
     <button type="button" class="tab-btn" id="tabBtnStats" onclick="switchTab('stats')"><svg class="ico"><use href="#i-chart"/></svg> Статистика</button>
     <button type="button" class="tab-btn admin-only-del hidden" id="tabBtnUsers" onclick="switchTab('users')"><svg class="ico"><use href="#i-users"/></svg> Користувачі <span class="tab-count" id="tabUserCount">0</span></button>
     <button type="button" class="tab-btn hidden" id="tabBtnWeapons" onclick="switchTab('weapons')"><svg class="ico"><use href="#i-weapon"/></svg> Облік зброї <span class="tab-count" id="tabWeaponCount">0</span></button>
+    <button type="button" class="tab-btn hidden" id="tabBtnPersonnel" onclick="switchTab('personnel')"><svg class="ico"><use href="#i-users"/></svg> Особовий склад <span class="tab-count" id="tabPersonnelCount">0</span></button>
   </div>
 
   <div id="secStock" class="table-container hidden">
@@ -722,8 +633,24 @@
   <div id="secWeapons" class="table-container hidden">
     <div class="table-actions">
       <h3 style="color:#fbbf24;"><svg class="ico"><use href="#i-weapon"/></svg> Облік зброї (<span id="weaponTotalCount">0</span>)</h3>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <input type="text" id="weaponSearch" placeholder="Пошук: зброя, №, ПІБ, позивний..." oninput="renderWeapons()" style="width:240px; height:36px;">
+        <button type="button" class="btn-small btn-import mod-col hidden" onclick="toggleImportPanel('weaponsImportPanel')"><svg class="ico ico-sm"><use href="#i-upload"/></svg> Імпорт</button>
+        <button type="button" class="btn-small btn-export" onclick="exportWeaponsToExcel()"><svg class="ico ico-sm"><use href="#i-download"/></svg> Excel</button>
+      </div>
     </div>
-    <div class="panel-dashed" style="border-color:rgba(245,158,11,0.45);">
+
+    <div id="weaponsImportPanel" class="panel-dashed hidden" style="border-color:rgba(59,130,246,0.45);">
+      <div class="panel-title" style="color:#93c5fd;"><svg class="ico ico-sm"><use href="#i-upload"/></svg> Масовий імпорт зброї (вставка з Excel / Google Таблиць або CSV/TSV)</div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+        <input type="file" id="weaponsImportFile" accept=".csv,.tsv,.txt" onchange="loadCsvIntoTextarea(this, 'weaponsImportText')" style="max-width:340px;">
+        <button type="button" class="btn-small btn-import" onclick="runWeaponsImport()"><svg class="ico ico-sm"><use href="#i-upload"/></svg> Імпортувати рядки</button>
+      </div>
+      <textarea id="weaponsImportText" placeholder="Формат колонок (через Tab або ;): Назва | Серійний № | Звання | ПІБ | Позивний&#10;АК-74	№ 123456	Сержант	Олійник Віктор Іванович	Доцент"></textarea>
+      <div id="weaponsImportStatus" class="hint-text"></div>
+    </div>
+
+    <div class="panel-dashed mod-col hidden" style="border-color:rgba(245,158,11,0.45);">
       <div class="panel-title" style="color:#fbbf24;"><svg class="ico ico-sm"><use href="#i-plus"/></svg> Додати зброю</div>
       <div class="grid-5">
         <div>
@@ -787,6 +714,117 @@
       <table>
         <thead><tr><th>№</th><th>Зброя</th><th>Серійний №</th><th>Звання</th><th>ПІБ</th><th>Позивний</th><th>Видалити</th></tr></thead>
         <tbody id="weaponsBody"><tr><td colspan="7" class="empty-row">Завантаження...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="secPersonnel" class="table-container hidden">
+    <div class="table-actions">
+      <h3 style="color:#93c5fd;"><svg class="ico"><use href="#i-users"/></svg> Особовий склад (<span id="personnelTotalCount">0</span>)</h3>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <input type="text" id="personnelSearch" placeholder="Пошук: ПІБ, ВОС, статус..." oninput="renderPersonnel()" style="width:240px; height:36px;">
+        <select id="personnelUnitFilter" onchange="renderPersonnel()" style="width:auto; height:36px;">
+          <option value="">Усі відділення</option>
+          <option value="Взвод безпілотних систем батальйону забезпечення">Взвод БС батальйону забезпечення</option>
+          <option value="Відділення наземних безпілотних роботизованих комплексів">Відділення НБРК</option>
+          <option value="Відділення безпілотних авіаційних комплексів">Відділення БАК</option>
+        </select>
+        <button type="button" class="btn-small btn-import mod-col hidden" onclick="toggleImportPanel('personnelImportPanel')"><svg class="ico ico-sm"><use href="#i-upload"/></svg> Імпорт</button>
+        <button type="button" class="btn-small btn-export" onclick="exportPersonnelToExcel()"><svg class="ico ico-sm"><use href="#i-download"/></svg> Excel</button>
+      </div>
+    </div>
+
+    <div id="personnelImportPanel" class="panel-dashed hidden" style="border-color:rgba(59,130,246,0.45);">
+      <div class="panel-title" style="color:#93c5fd;"><svg class="ico ico-sm"><use href="#i-upload"/></svg> Масовий імпорт особового складу (вставка з Excel / Google Таблиць або CSV/TSV)</div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+        <input type="file" id="personnelImportFile" accept=".csv,.tsv,.txt" onchange="loadCsvIntoTextarea(this, 'personnelImportText')" style="max-width:340px;">
+        <select id="personnelImportDefaultUnit" style="width:auto; height:36px;">
+          <option value="Взвод безпілотних систем батальйону забезпечення">Відділення за замовчуванням: Взвод БС</option>
+          <option value="Відділення наземних безпілотних роботизованих комплексів">Відділення за замовчуванням: НБРК</option>
+          <option value="Відділення безпілотних авіаційних комплексів">Відділення за замовчуванням: БАК</option>
+        </select>
+        <button type="button" class="btn-small btn-import" onclick="runPersonnelImport()"><svg class="ico ico-sm"><use href="#i-upload"/></svg> Імпортувати рядки</button>
+      </div>
+      <textarea id="personnelImportText" placeholder="Формат (через Tab або ;): Кат. | Звання, ПІБ та № | Статус | Посада | Код | ВОС | Розряд | Звання за посадою&#10;моб.	старшого солдата ЗОЛОТОВА Станіслава Володимировича (Г-...)	ОТУ&quot;ДОНЕЦЬК&quot;	оператора БпЛА	ВзБС	217671П	4	Солдат"></textarea>
+      <div id="personnelImportStatus" class="hint-text"></div>
+    </div>
+
+    <div id="personnelAddPanel" class="panel-dashed mod-col hidden">
+      <div class="panel-title"><svg class="ico ico-sm"><use href="#i-plus"/></svg> Додати запис особового складу</div>
+      <div class="grid-4">
+        <div>
+          <label>Відділення / Підрозділ *</label>
+          <select id="pUnit">
+            <option value="Взвод безпілотних систем батальйону забезпечення">Взвод безпілотних систем батальйону забезпечення</option>
+            <option value="Відділення наземних безпілотних роботизованих комплексів">Відділення наземних безпілотних роботизованих комплексів</option>
+            <option value="Відділення безпілотних авіаційних комплексів">Відділення безпілотних авіаційних комплексів</option>
+          </select>
+        </div>
+        <div>
+          <label>Категорія</label>
+          <select id="pCategory">
+            <option value="моб.">моб.</option>
+            <option value="кадр.">кадр.</option>
+            <option value="серж.">серж.</option>
+            <option value="контр.">контр.</option>
+          </select>
+        </div>
+        <div>
+          <label>Звання, ПІБ та № (Г-... / РНОКПП) *</label>
+          <input type="text" id="pPerson" placeholder="сержанта ОЛІЙНИКА Віктора Івановича (Г-037572)">
+        </div>
+        <div>
+          <label>Статус / Перебування *</label>
+          <input type="text" id="pStatus" list="pStatusList" placeholder='В/Ч, ОТУ"ДОНЕЦЬК", ХВОРИЙ...'>
+          <datalist id="pStatusList">
+            <option value="В/Ч">
+            <option value='ОТУ"ДОНЕЦЬК"'>
+            <option value="ВІДРЯДЖЕННЯ">
+            <option value="ХВОРИЙ">
+          </datalist>
+        </div>
+        <div class="span-2">
+          <label>Посада *</label>
+          <input type="text" id="pPosition" placeholder="командира взводу безпілотних систем...">
+        </div>
+        <div>
+          <label>Підрозділ (код)</label>
+          <input type="text" id="pCode" value="ВзБС">
+        </div>
+        <div>
+          <label>ВОС</label>
+          <input type="text" id="pVos" placeholder="216975П">
+        </div>
+        <div>
+          <label>Тариф / Розряд</label>
+          <input type="text" id="pGrade" placeholder="7/5 або 12">
+        </div>
+        <div>
+          <label>Звання за посадою</label>
+          <input type="text" id="pPostRank" placeholder="Старший сержант">
+        </div>
+      </div>
+      <button type="button" class="btn-add" id="btnAddPersonnel" onclick="addPersonnel()"><svg class="ico"><use href="#i-plus"/></svg> Зберегти в особовий склад</button>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>№</th>
+            <th>Відділення</th>
+            <th>Кат.</th>
+            <th>Звання, ПІБ та №</th>
+            <th>Статус</th>
+            <th>Посада</th>
+            <th>Код</th>
+            <th>ВОС</th>
+            <th>Розряд</th>
+            <th>Звання за посадою</th>
+            <th>Видалити</th>
+          </tr>
+        </thead>
+        <tbody id="personnelBody"><tr><td colspan="11" class="empty-row">Завантаження...</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -892,10 +930,10 @@
   };
 
   let currentUserProfile = null;
-  let allStock = [], allLosses = [], allNeeds = [], globalUsers = [], allWeapons = [];
+  let allStock = [], allLosses = [], allNeeds = [], globalUsers = [], allWeapons = [], allPersonnel = [];
   let activeUav = "vampire";
 
-  function canAccessWeapons() {
+  function canAccessStaffTabs() {
     if (!currentUserProfile) return false;
     return currentUserProfile.role === "admin" || (currentUserProfile.role === "moderator" && currentUserProfile.uav === "all");
   }
@@ -930,22 +968,26 @@
 
   window.selectActiveUav = (uav) => { sessionStorage.setItem("active_uav", uav); applyUavProfile(uav); };
   window.toggleCustomPos = () => { const val = document.getElementById("regPosition").value; document.getElementById("regCustomPos").classList.toggle("hidden", val !== "CUSTOM"); };
+  window.toggleImportPanel = (id) => { const el = document.getElementById(id); if (el) el.classList.toggle("hidden"); };
 
   window.switchTab = (tab) => {
-    ["report", "needs", "stock", "journal", "stats", "users", "weapons"].forEach(t => {
+    ["report", "needs", "stock", "journal", "stats", "users", "weapons", "personnel"].forEach(t => {
       const cap = t.charAt(0).toUpperCase() + t.slice(1);
       const sec = document.getElementById("sec" + cap);
       if (sec) sec.classList.toggle("hidden", tab !== t);
       const btn = document.getElementById("tabBtn" + cap);
-      if (btn && t !== "users" && t !== "weapons") {
+      if (btn && !["users", "weapons", "personnel"].includes(t)) {
         btn.className = "tab-btn" + (tab === t ? (t === "report" ? " active-red" : " active") : "");
       }
     });
     const role = currentUserProfile ? currentUserProfile.role : "pilot";
     const uBtn = document.getElementById("tabBtnUsers");
     if (uBtn) uBtn.className = "tab-btn admin-only-del" + (role === "admin" ? "" : " hidden") + (tab === "users" ? " active" : "");
+    const canStaff = canAccessStaffTabs();
     const wBtn = document.getElementById("tabBtnWeapons");
-    if (wBtn) wBtn.className = "tab-btn" + (canAccessWeapons() ? "" : " hidden") + (tab === "weapons" ? " active" : "");
+    if (wBtn) wBtn.className = "tab-btn" + (canStaff ? "" : " hidden") + (tab === "weapons" ? " active" : "");
+    const pBtn = document.getElementById("tabBtnPersonnel");
+    if (pBtn) pBtn.className = "tab-btn" + (canStaff ? "" : " hidden") + (tab === "personnel" ? " active" : "");
   };
 
   window.switchAuthMode = (mode) => {
@@ -1001,7 +1043,7 @@
 
   window.lockApp = async () => { await signOut(auth); sessionStorage.removeItem("active_uav"); };
 
-  let unsubStock = null, unsubLosses = null, unsubNeeds = null, unsubUsers = null, unsubWeapons = null;
+  let unsubStock = null, unsubLosses = null, unsubNeeds = null, unsubUsers = null, unsubWeapons = null, unsubPersonnel = null;
   function startRealtimeListeners() {
     if (unsubStock) unsubStock();
     unsubStock = onSnapshot(query(collection(db, "stock"), orderBy("createdAt", "desc")), snap => { allStock = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderStock(); renderStats(); });
@@ -1012,8 +1054,10 @@
     if (unsubUsers) unsubUsers();
     unsubUsers = onSnapshot(query(collection(db, "users"), orderBy("createdAt", "asc")), snap => { globalUsers = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderUsers(); });
     if (unsubWeapons) unsubWeapons();
-    if (canAccessWeapons()) {
+    if (unsubPersonnel) unsubPersonnel();
+    if (canAccessStaffTabs()) {
       unsubWeapons = onSnapshot(query(collection(db, "weapons"), orderBy("createdAt", "desc")), snap => { allWeapons = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderWeapons(); });
+      unsubPersonnel = onSnapshot(query(collection(db, "personnel"), orderBy("createdAt", "asc")), snap => { allPersonnel = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderPersonnel(); });
     }
   }
 
@@ -1062,8 +1106,11 @@
     document.getElementById("adminAddPanel").classList.toggle("hidden", !canEdit);
     document.querySelectorAll(".mod-col").forEach(el => el.classList.toggle("hidden", !canEdit));
     document.querySelectorAll(".admin-only-del").forEach(el => el.classList.toggle("hidden", !canDelete));
+    const canStaff = canAccessStaffTabs();
     const wBtn = document.getElementById("tabBtnWeapons");
-    if (wBtn) wBtn.classList.toggle("hidden", !canAccessWeapons());
+    if (wBtn) wBtn.classList.toggle("hidden", !canStaff);
+    const pBtn = document.getElementById("tabBtnPersonnel");
+    if (pBtn) pBtn.classList.toggle("hidden", !canStaff);
     const badge = document.getElementById("userRoleBadge");
     if (badge && currentUserProfile) {
       badge.classList.remove("is-admin", "is-mod");
@@ -1071,6 +1118,38 @@
       else if (role === "moderator") { const modLabel = currentUserProfile.uav === "all" ? "Загальний модератор" : "Модератор"; badge.innerHTML = iconSvg("users", "ico ico-sm") + ' <b>' + currentUserProfile.callsign + '</b> • ' + modLabel; badge.classList.add("is-mod"); }
       else { badge.innerHTML = iconSvg("user", "ico ico-sm") + ' <b>' + currentUserProfile.callsign + '</b> • Пілот'; }
     }
+  }
+
+  function parseDelimitedRows(text) {
+    return text
+      .split(/\r?\n/)
+      .map(line => line.trim())
+      .filter(Boolean)
+      .map(line => {
+        const sep = line.includes("\t") ? "\t" : (line.includes(";") ? ";" : ",");
+        return line.split(sep).map(cell => cell.replace(/^"|"$/g, "").trim());
+      });
+  }
+
+  window.loadCsvIntoTextarea = (input, targetId) => {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => { document.getElementById(targetId).value = String(reader.result || ""); };
+    reader.readAsText(file, "utf-8");
+  };
+
+  function downloadExcelHtml(filename, headers, rows) {
+    let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"><style>table{border-collapse:collapse;font-family:Arial;}th,td{border:1px solid #000;padding:6px;}th{background:#d9d9d9;font-weight:bold;}</style></head><body><table><thead><tr>';
+    html += headers.map(h => '<th>' + h + '</th>').join("") + '</tr></thead><tbody>';
+    rows.forEach(vals => {
+      html += '<tr>' + vals.map(v => '<td>' + String(v || "").replace(/\n/g, "<br>") + '</td>').join("") + '</tr>';
+    });
+    html += '</tbody></table></body></html>';
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\uFEFF" + html], { type: "application/vnd.ms-excel;charset=utf-8;" }));
+    a.download = filename;
+    a.click();
   }
 
   function renderUsers() {
@@ -1113,16 +1192,17 @@
   window.deleteUserAccount = async (uid, callsign) => { if (!confirm('Видалити профіль користувача «' + callsign + '»?')) return; await deleteDoc(doc(db, "users", uid)); };
 
   function renderWeapons() {
-    const count = allWeapons.length;
+    const q = (document.getElementById("weaponSearch")?.value || "").trim().toLowerCase();
+    const list = allWeapons.filter(w => !q || [w.weapon, w.serial, w.rank, w.fio, w.callsign].some(v => String(v || "").toLowerCase().includes(q)));
     const tabCount = document.getElementById("tabWeaponCount");
     const totalCount = document.getElementById("weaponTotalCount");
-    if (tabCount) tabCount.innerText = count;
-    if (totalCount) totalCount.innerText = count;
+    if (tabCount) tabCount.innerText = allWeapons.length;
+    if (totalCount) totalCount.innerText = list.length;
     const tbody = document.getElementById("weaponsBody");
     if (!tbody) return;
-    if (!count) { tbody.innerHTML = '<tr><td colspan="7" class="empty-row">Записів поки немає.</td></tr>'; return; }
+    if (!list.length) { tbody.innerHTML = '<tr><td colspan="7" class="empty-row">Записів не знайдено.</td></tr>'; return; }
     const canDel = currentUserProfile && currentUserProfile.role === "admin";
-    tbody.innerHTML = allWeapons.map((w, i) => {
+    tbody.innerHTML = list.map((w, i) => {
       const delCell = canDel
         ? '<td><button type="button" class="btn-del" onclick="deleteWeapon(\'' + w.id + '\',\'' + (w.weapon || '').replace(/'/g, "\\'") + '\')">✕</button></td>'
         : '<td>—</td>';
@@ -1161,9 +1241,166 @@
     }
   };
 
+  window.runWeaponsImport = async () => {
+    const raw = document.getElementById("weaponsImportText").value;
+    const statusEl = document.getElementById("weaponsImportStatus");
+    const rows = parseDelimitedRows(raw);
+    if (!rows.length) { statusEl.style.color = "#fca5a5"; statusEl.textContent = "Вставте хоча б один рядок для імпорту."; return; }
+    let added = 0;
+    const baseTime = Date.now();
+    for (let i = 0; i < rows.length; i++) {
+      const [weapon, serial, rank, fio, callsign] = rows[i];
+      if (!weapon && !fio) continue;
+      await addDoc(collection(db, "weapons"), {
+        weapon: weapon || "—",
+        serial: serial || "—",
+        rank: rank || "—",
+        fio: fio || "—",
+        callsign: callsign || "—",
+        createdAt: baseTime + i * 50
+      });
+      added++;
+    }
+    statusEl.style.color = "#34d399";
+    statusEl.textContent = "Імпортовано записів зброї: " + added;
+    document.getElementById("weaponsImportText").value = "";
+    document.getElementById("weaponsImportFile").value = "";
+  };
+
+  window.exportWeaponsToExcel = () => {
+    if (!allWeapons.length) { alert("Список зброї порожній."); return; }
+    downloadExcelHtml(
+      "Oblik_zbroi_" + new Date().toISOString().slice(0, 10) + ".xls",
+      ["№", "Зброя", "Серійний №", "Звання", "ПІБ", "Позивний"],
+      allWeapons.map((w, i) => [i + 1, w.weapon, w.serial, w.rank, w.fio, w.callsign])
+    );
+  };
+
   window.deleteWeapon = async (docId, name) => {
     if (!confirm('Видалити запис «' + name + '»?')) return;
     await deleteDoc(doc(db, "weapons", docId));
+  };
+
+  function renderPersonnel() {
+    const q = (document.getElementById("personnelSearch")?.value || "").trim().toLowerCase();
+    const unitFilter = document.getElementById("personnelUnitFilter")?.value || "";
+    const list = allPersonnel.filter(p => {
+      if (unitFilter && p.unit !== unitFilter) return false;
+      if (!q) return true;
+      return [p.unit, p.category, p.person, p.status, p.position, p.code, p.vos, p.grade, p.postRank]
+        .some(v => String(v || "").toLowerCase().includes(q));
+    });
+    const tabCount = document.getElementById("tabPersonnelCount");
+    const totalCount = document.getElementById("personnelTotalCount");
+    if (tabCount) tabCount.innerText = allPersonnel.length;
+    if (totalCount) totalCount.innerText = list.length;
+    const tbody = document.getElementById("personnelBody");
+    if (!tbody) return;
+    if (!list.length) { tbody.innerHTML = '<tr><td colspan="11" class="empty-row">Записів не знайдено.</td></tr>'; return; }
+    const canDel = currentUserProfile && currentUserProfile.role === "admin";
+    const statusBadge = st => {
+      const s = String(st || "").toUpperCase();
+      if (s.includes("В/Ч")) return "badge-ok";
+      if (s.includes("ХВОР") || s.includes("ВІДРЯД")) return "badge-rep";
+      return "badge-done";
+    };
+    tbody.innerHTML = list.map((p, i) => {
+      const delCell = canDel
+        ? '<td><button type="button" class="btn-del" onclick="deletePersonnel(\'' + p.id + '\',\'' + (p.person || '').replace(/'/g, "\\'") + '\')">✕</button></td>'
+        : '<td>—</td>';
+      return '<tr>' +
+        '<td>' + (i + 1) + '</td>' +
+        '<td>' + (p.unit || '—') + '</td>' +
+        '<td>' + (p.category || '—') + '</td>' +
+        '<td><b>' + (p.person || '—') + '</b></td>' +
+        '<td><span class="badge ' + statusBadge(p.status) + '">' + (p.status || '—') + '</span></td>' +
+        '<td>' + (p.position || '—') + '</td>' +
+        '<td>' + (p.code || '—') + '</td>' +
+        '<td>' + (p.vos || '—') + '</td>' +
+        '<td>' + (p.grade || '—') + '</td>' +
+        '<td>' + (p.postRank || '—') + '</td>' +
+        delCell +
+      '</tr>';
+    }).join("");
+  }
+
+  window.addPersonnel = async () => {
+    const unit = document.getElementById("pUnit").value;
+    const category = document.getElementById("pCategory").value;
+    const person = document.getElementById("pPerson").value.trim();
+    const status = document.getElementById("pStatus").value.trim();
+    const position = document.getElementById("pPosition").value.trim();
+    const code = document.getElementById("pCode").value.trim() || "ВзБС";
+    const vos = document.getElementById("pVos").value.trim() || "—";
+    const grade = document.getElementById("pGrade").value.trim() || "—";
+    const postRank = document.getElementById("pPostRank").value.trim() || "—";
+    if (!person || !status || !position) { alert("Заповніть обов'язкові поля: ПІБ, Статус та Посада!"); return; }
+    const btn = document.getElementById("btnAddPersonnel");
+    btn.disabled = true; btn.innerText = "Збереження...";
+    try {
+      await addDoc(collection(db, "personnel"), { unit, category, person, status, position, code, vos, grade, postRank, createdAt: Date.now() });
+      document.getElementById("pPerson").value = "";
+      document.getElementById("pStatus").value = "";
+      document.getElementById("pPosition").value = "";
+      document.getElementById("pVos").value = "";
+      document.getElementById("pGrade").value = "";
+      document.getElementById("pPostRank").value = "";
+    } catch (e) {
+      alert("Помилка збереження: " + e.message);
+    } finally {
+      btn.disabled = false; btn.innerHTML = iconSvg("plus") + " Зберегти в особовий склад";
+    }
+  };
+
+  window.runPersonnelImport = async () => {
+    const raw = document.getElementById("personnelImportText").value;
+    const defaultUnit = document.getElementById("personnelImportDefaultUnit").value;
+    const statusEl = document.getElementById("personnelImportStatus");
+    const rows = parseDelimitedRows(raw);
+    if (!rows.length) { statusEl.style.color = "#fca5a5"; statusEl.textContent = "Вставте хоча б один рядок для імпорту."; return; }
+    let added = 0;
+    const baseTime = Date.now();
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      let unit = defaultUnit, category = "моб.", person = "", status = "В/Ч", position = "", code = "ВзБС", vos = "—", grade = "—", postRank = "—";
+      if (r.length >= 9) {
+        [unit, category, person, status, position, code, vos, grade, postRank] = r;
+      } else {
+        [category, person, status, position, code, vos, grade, postRank] = r;
+      }
+      if (!person && !position) continue;
+      await addDoc(collection(db, "personnel"), {
+        unit: unit || defaultUnit,
+        category: category || "моб.",
+        person: person || "—",
+        status: status || "В/Ч",
+        position: position || "—",
+        code: code || "ВзБС",
+        vos: vos || "—",
+        grade: grade || "—",
+        postRank: postRank || "—",
+        createdAt: baseTime + i * 50
+      });
+      added++;
+    }
+    statusEl.style.color = "#34d399";
+    statusEl.textContent = "Імпортовано записів особового складу: " + added;
+    document.getElementById("personnelImportText").value = "";
+    document.getElementById("personnelImportFile").value = "";
+  };
+
+  window.exportPersonnelToExcel = () => {
+    if (!allPersonnel.length) { alert("Список особового складу порожній."); return; }
+    downloadExcelHtml(
+      "Osobovyi_sklad_" + new Date().toISOString().slice(0, 10) + ".xls",
+      ["№", "Відділення", "Категорія", "Звання, ПІБ та №", "Статус", "Посада", "Код", "ВОС", "Розряд", "Звання за посадою"],
+      allPersonnel.map((p, i) => [i + 1, p.unit, p.category, p.person, p.status, p.position, p.code, p.vos, p.grade, p.postRank])
+    );
+  };
+
+  window.deletePersonnel = async (docId, person) => {
+    if (!confirm('Видалити запис «' + person + '» з особового складу?')) return;
+    await deleteDoc(doc(db, "personnel", docId));
   };
 
   window.addDroneToStock = async () => {
@@ -1197,7 +1434,6 @@
 
       fromBadge.textContent = fromState;
       fromBadge.className = "badge " + (fromState === "Боєготовий" ? "badge-ok" : "badge-rep");
-
       toBadge.textContent = toState;
       toBadge.className = "badge " + (toRepair ? "badge-rep" : "badge-ok");
 
@@ -1360,18 +1596,11 @@
   window.exportToExcel = () => {
     const losses = allLosses.filter(r => r.uav === activeUav);
     if (!losses.length) { alert("Таблиця порожня."); return; }
-    const headers = ["№", "Час", "МВО", "Позиція", "Екіпаж", "Борт №", "Starlink", "Зв'язок/Антена", "Батарея", "Мета", "Координати", "Причина", "Статус", "Обставини", "Відео"];
-    let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"><style>table{border-collapse:collapse;font-family:Arial;}th,td{border:1px solid #000;padding:6px;}th{background:#d9d9d9;font-weight:bold;}</style></head><body><table><thead><tr>';
-    html += headers.map(h => '<th>' + h + '</th>').join("") + '</tr></thead><tbody>';
-    losses.forEach((r, i) => {
-      const vals = [losses.length - i, formatDisplayDate(r.incidentTime), r.mvo, r.unit, r.crew, r.serial, r.starlink, r.techSpec, r.batteryType, r.mission, r.coords, r.reason, r.status, r.details, r.videoUrl];
-      html += '<tr>' + vals.map(v => '<td>' + String(v || "").replace(/\n/g, "<br>") + '</td>').join("") + '</tr>';
-    });
-    html += '</tbody></table></body></html>';
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob(["\uFEFF" + html], { type: "application/vnd.ms-excel;charset=utf-8;" }));
-    a.download = "Втрати_" + activeUav.toUpperCase() + "_" + new Date().toISOString().slice(0, 10) + ".xls";
-    a.click();
+    downloadExcelHtml(
+      "Втрати_" + activeUav.toUpperCase() + "_" + new Date().toISOString().slice(0, 10) + ".xls",
+      ["№", "Час", "МВО", "Позиція", "Екіпаж", "Борт №", "Starlink", "Зв'язок/Антена", "Батарея", "Мета", "Координати", "Причина", "Статус", "Обставини", "Відео"],
+      losses.map((r, i) => [losses.length - i, formatDisplayDate(r.incidentTime), r.mvo, r.unit, r.crew, r.serial, r.starlink, r.techSpec, r.batteryType, r.mission, r.coords, r.reason, r.status, r.details, r.videoUrl])
+    );
   };
 
   window.importFromGoogleSheet = async () => {
