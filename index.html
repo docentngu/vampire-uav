@@ -254,6 +254,51 @@
     .badge-rep { background: var(--warn-soft); color: #fbbf24; }
     .badge-done { background: var(--accent-soft); color: #93c5fd; }
 
+    .status-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: auto;
+      min-height: 28px;
+      margin: 0;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.1s ease, filter 0.14s ease, border-color 0.14s ease;
+    }
+    .status-pill-btn::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .status-pill-btn.badge-ok {
+      background: var(--ok-soft);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.28);
+    }
+    .status-pill-btn.badge-rep {
+      background: var(--warn-soft);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.28);
+    }
+    .status-pill-btn.badge-done {
+      background: var(--accent-soft);
+      color: #93c5fd;
+      border-color: rgba(59, 130, 246, 0.28);
+    }
+    .status-pill-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.15);
+      box-shadow: none;
+    }
+
     .user-badge {
       display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px;
       border-radius: var(--r-sm); font-size: 12px; font-weight: 500;
@@ -276,9 +321,6 @@
     td { padding: 10px 14px; border-bottom: 1px solid rgba(148, 163, 184, 0.08); vertical-align: middle; max-width: 300px; overflow-wrap: break-word; }
     th:first-child, td:first-child { width: 1%; white-space: nowrap; text-align: center; color: var(--ink-3); }
     tbody tr:hover td { background: rgba(255, 255, 255, 0.025); }
-
-    .status-cell { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; white-space: nowrap; }
-    .status-select { height: 32px; padding: 0 8px; font-size: 12px; width: auto; min-width: 128px; }
 
     .stat-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
     @media (max-width: 900px) { .stat-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -347,7 +389,6 @@
     .btn-modal-ok { background: var(--accent); color: #fff; box-shadow: none; }
     .btn-modal-ok.is-repair { background: var(--warn); color: #090d14; box-shadow: none; }
 
-    /* Кольорова підсвітка активних вкладок та hover */
     .nav-tabs .tab-btn.active,
     .nav-tabs .tab-btn.active:hover {
       background: linear-gradient(135deg, rgba(59, 130, 246, 0.42), rgba(29, 78, 216, 0.28));
@@ -416,7 +457,7 @@
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
-  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3m0 0l-4 4m4-4l4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3m0 0l-4 4m4-4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.4L3 16m0-4a9 9 0 0 1 15.5-6.4L21 8"/><path d="M3 21v-5h5M21 3v5h-5"/></symbol>
   <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></symbol>
   <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></symbol>
@@ -873,6 +914,53 @@
     <div class="modal-actions">
       <button type="button" class="btn-modal-cancel" id="confirmCancelBtn">Скасувати</button>
       <button type="button" class="btn-modal-ok" id="confirmOkBtn">Підтвердити</button>
+    </div>
+  </div>
+</div>
+
+<div id="statusEditModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="statusEditTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-icon" id="statusEditIcon">
+        <svg class="ico ico-lg"><use href="#i-refresh"/></svg>
+      </div>
+      <div>
+        <div class="modal-title" id="statusEditTitle">Підтвердження зміни статусу</div>
+        <div class="modal-sub" id="statusEditSub">Оберіть статус перебування або введіть свій</div>
+      </div>
+    </div>
+
+    <div class="modal-body">
+      <div class="modal-row">
+        <span>Особовий склад</span>
+        <strong id="statusEditPerson" style="text-align:right; max-width:250px;">—</strong>
+      </div>
+      <div class="modal-row">
+        <span>Перехід статусу</span>
+        <div class="modal-transition">
+          <span class="badge" id="statusEditFromBadge">—</span>
+          <span class="modal-arrow">→</span>
+          <span class="badge" id="statusEditToBadge">—</span>
+        </div>
+      </div>
+      <div style="margin-top:4px;">
+        <label for="statusEditSelect">Новий статус</label>
+        <select id="statusEditSelect" style="height:38px;">
+          <option value="В/Ч">В/Ч</option>
+          <option value='ОТУ"ДОНЕЦЬК"'>ОТУ"ДОНЕЦЬК"</option>
+          <option value="ВІДРЯДЖЕННЯ">ВІДРЯДЖЕННЯ</option>
+          <option value="ХВОРИЙ">ХВОРИЙ</option>
+          <option value="ВІДПУСТКА">ВІДПУСТКА</option>
+          <option value="ВАКАНСІЯ">ВАКАНСІЯ</option>
+          <option value="__CUSTOM__">Інше (ввести вручну)...</option>
+        </select>
+        <input type="text" id="statusEditCustomInput" class="hidden" style="margin-top:8px; height:38px;" placeholder="Введіть статус / місце перебування">
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn-modal-cancel" id="statusEditCancelBtn">Скасувати</button>
+      <button type="button" class="btn-modal-ok" id="statusEditOkBtn">Зберегти</button>
     </div>
   </div>
 </div>
@@ -1412,25 +1500,14 @@
 
     tbody.innerHTML = list.map((p, i) => {
       const currentStatus = p.status || "—";
-      const badgeHtml = '<span class="badge ' + getPersonnelStatusBadge(currentStatus) + '">' + escapeHtml(currentStatus) + '</span>';
+      const badgeClass = getPersonnelStatusBadge(currentStatus);
+      const badgeHtml = '<span class="badge ' + badgeClass + '">' + escapeHtml(currentStatus) + '</span>';
 
-      let statusCellHtml = badgeHtml;
-      if (canEdit) {
-        const presetOptions = PERSONNEL_STATUS_PRESETS.map(opt => {
-          const sel = opt === currentStatus ? " selected" : "";
-          return '<option value="' + escapeHtml(opt) + '"' + sel + '>' + escapeHtml(opt) + '</option>';
-        }).join("");
-        const hasCustom = currentStatus !== "—" && !PERSONNEL_STATUS_PRESETS.includes(currentStatus);
-        const customOpt = hasCustom ? '<option value="' + escapeHtml(currentStatus) + '" selected>' + escapeHtml(currentStatus) + '</option>' : "";
-        statusCellHtml = '<div class="status-cell">' +
-          badgeHtml +
-          '<select class="status-select" onchange="changePersonnelStatus(\'' + p.id + '\', this.value, this)">' +
-            presetOptions +
-            customOpt +
-            '<option value="__CUSTOM__">Інше...</option>' +
-          '</select>' +
-        '</div>';
-      }
+      const statusCellHtml = canEdit
+        ? '<button type="button" class="status-pill-btn ' + badgeClass + '" title="Натисніть, щоб змінити статус" onclick="editPersonnelStatusModal(\'' + p.id + '\')">' +
+            escapeHtml(currentStatus) +
+          '</button>'
+        : badgeHtml;
 
       const delCell = canDel
         ? '<td><button type="button" class="btn-del" onclick="deletePersonnel(\'' + p.id + '\',\'' + (p.person || '').replace(/'/g, "\\'") + '\')">✕</button></td>'
@@ -1452,29 +1529,87 @@
     }).join("");
   }
 
-  window.changePersonnelStatus = async (docId, newStatus, selectEl) => {
+  function openPersonnelStatusModal({ person, fromStatus }) {
+    return new Promise((resolve) => {
+      const backdrop = document.getElementById("statusEditModal");
+      const sel = document.getElementById("statusEditSelect");
+      const customInp = document.getElementById("statusEditCustomInput");
+      const fromBadge = document.getElementById("statusEditFromBadge");
+      const toBadge = document.getElementById("statusEditToBadge");
+      const okBtn = document.getElementById("statusEditOkBtn");
+      const cancelBtn = document.getElementById("statusEditCancelBtn");
+      const icon = document.getElementById("statusEditIcon");
+
+      document.getElementById("statusEditPerson").textContent = person || "—";
+      fromBadge.textContent = fromStatus || "—";
+      fromBadge.className = "badge " + getPersonnelStatusBadge(fromStatus);
+
+      const isPreset = PERSONNEL_STATUS_PRESETS.includes(fromStatus);
+      sel.value = isPreset ? fromStatus : "__CUSTOM__";
+      customInp.classList.toggle("hidden", isPreset);
+      customInp.value = isPreset ? "" : (fromStatus === "—" ? "" : fromStatus);
+
+      const syncPreview = () => {
+        const val = sel.value === "__CUSTOM__" ? customInp.value.trim() : sel.value;
+        const preview = val || "—";
+        toBadge.textContent = preview;
+        toBadge.className = "badge " + getPersonnelStatusBadge(preview);
+        const isOk = String(preview).toUpperCase().includes("В/Ч");
+        icon.classList.toggle("is-ready", isOk);
+        okBtn.classList.toggle("is-repair", !isOk);
+      };
+      syncPreview();
+
+      const cleanup = (result) => {
+        backdrop.classList.add("hidden");
+        sel.removeEventListener("change", onSelChange);
+        customInp.removeEventListener("input", syncPreview);
+        okBtn.removeEventListener("click", onOk);
+        cancelBtn.removeEventListener("click", onCancel);
+        backdrop.removeEventListener("click", onBackdrop);
+        document.removeEventListener("keydown", onKey);
+        resolve(result);
+      };
+
+      const onSelChange = () => {
+        customInp.classList.toggle("hidden", sel.value !== "__CUSTOM__");
+        if (sel.value === "__CUSTOM__") customInp.focus();
+        syncPreview();
+      };
+      const onOk = () => {
+        const val = sel.value === "__CUSTOM__" ? customInp.value.trim() : sel.value;
+        if (!val) { customInp.focus(); return; }
+        cleanup(val);
+      };
+      const onCancel = () => cleanup(null);
+      const onBackdrop = (e) => { if (e.target === backdrop) cleanup(null); };
+      const onKey = (e) => {
+        if (e.key === "Escape") cleanup(null);
+        if (e.key === "Enter" && document.activeElement !== cancelBtn) onOk();
+      };
+
+      sel.addEventListener("change", onSelChange);
+      customInp.addEventListener("input", syncPreview);
+      okBtn.addEventListener("click", onOk);
+      cancelBtn.addEventListener("click", onCancel);
+      backdrop.addEventListener("click", onBackdrop);
+      document.addEventListener("keydown", onKey);
+
+      backdrop.classList.remove("hidden");
+      (isPreset ? sel : customInp).focus();
+    });
+  }
+
+  window.editPersonnelStatusModal = async (docId) => {
     const rec = allPersonnel.find(p => p.id === docId);
-    const prevStatus = rec ? (rec.status || "—") : "—";
-    let finalStatus = newStatus;
-
-    if (newStatus === "__CUSTOM__") {
-      const entered = prompt("Введіть новий статус / місце перебування:", prevStatus === "—" ? "" : prevStatus);
-      if (entered === null || !entered.trim()) {
-        if (selectEl) selectEl.value = PERSONNEL_STATUS_PRESETS.includes(prevStatus) ? prevStatus : "__CUSTOM__";
-        renderPersonnel();
-        return;
-      }
-      finalStatus = entered.trim();
-    }
-
-    if (finalStatus === prevStatus) return;
-
+    if (!rec) return;
+    const prevStatus = rec.status || "—";
+    const nextStatus = await openPersonnelStatusModal({ person: rec.person, fromStatus: prevStatus });
+    if (!nextStatus || nextStatus === prevStatus) return;
     try {
-      if (selectEl) selectEl.disabled = true;
-      await updateDoc(doc(db, "personnel", docId), { status: finalStatus, updatedAt: Date.now() });
+      await updateDoc(doc(db, "personnel", docId), { status: nextStatus, updatedAt: Date.now() });
     } catch (err) {
       alert("Помилка оновлення статусу: " + (err.message || err));
-      renderPersonnel();
     }
   };
 
