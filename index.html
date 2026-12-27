@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --bg-canvas: #06090e;
@@ -275,6 +276,9 @@
     td { padding: 10px 14px; border-bottom: 1px solid rgba(148, 163, 184, 0.08); vertical-align: middle; max-width: 300px; overflow-wrap: break-word; }
     th:first-child, td:first-child { width: 1%; white-space: nowrap; text-align: center; color: var(--ink-3); }
     tbody tr:hover td { background: rgba(255, 255, 255, 0.025); }
+
+    .status-cell { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; white-space: nowrap; }
+    .status-select { height: 32px; padding: 0 8px; font-size: 12px; width: auto; min-width: 128px; }
 
     .stat-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
     @media (max-width: 900px) { .stat-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -641,9 +645,9 @@
     </div>
 
     <div id="weaponsImportPanel" class="panel-dashed hidden" style="border-color:rgba(59,130,246,0.45);">
-      <div class="panel-title" style="color:#93c5fd;"><svg class="ico ico-sm"><use href="#i-upload"/></svg> Масовий імпорт зброї (вставка з Excel / Google Таблиць або CSV/TSV)</div>
+      <div class="panel-title" style="color:#93c5fd;"><svg class="ico ico-sm"><use href="#i-upload"/></svg> Масовий імпорт зброї (.xlsx / .csv / .tsv або вставка з Excel)</div>
       <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
-        <input type="file" id="weaponsImportFile" accept=".csv,.tsv,.txt" onchange="loadCsvIntoTextarea(this, 'weaponsImportText')" style="max-width:340px;">
+        <input type="file" id="weaponsImportFile" accept=".xlsx,.xls,.csv,.tsv,.txt" onchange="handleWeaponsFile(this)" style="max-width:340px;">
         <button type="button" class="btn-small btn-import" onclick="runWeaponsImport()"><svg class="ico ico-sm"><use href="#i-upload"/></svg> Імпортувати рядки</button>
       </div>
       <textarea id="weaponsImportText" placeholder="Формат колонок (через Tab або ;): Назва | Серійний № | Звання | ПІБ | Позивний&#10;АК-74	№ 123456	Сержант	Олійник Віктор Іванович	Доцент"></textarea>
@@ -735,17 +739,20 @@
     </div>
 
     <div id="personnelImportPanel" class="panel-dashed hidden" style="border-color:rgba(59,130,246,0.45);">
-      <div class="panel-title" style="color:#93c5fd;"><svg class="ico ico-sm"><use href="#i-upload"/></svg> Масовий імпорт особового складу (вставка з Excel / Google Таблиць або CSV/TSV)</div>
+      <div class="panel-title" style="color:#93c5fd;"><svg class="ico ico-sm"><use href="#i-upload"/></svg> Масовий імпорт особового складу (.xlsx / .csv / .tsv або вставка з Excel)</div>
       <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
-        <input type="file" id="personnelImportFile" accept=".csv,.tsv,.txt" onchange="loadCsvIntoTextarea(this, 'personnelImportText')" style="max-width:340px;">
+        <input type="file" id="personnelImportFile" accept=".xlsx,.xls,.csv,.tsv,.txt" onchange="handlePersonnelFile(this)" style="max-width:340px;">
         <select id="personnelImportDefaultUnit" style="width:auto; height:36px;">
           <option value="Взвод безпілотних систем батальйону забезпечення">Відділення за замовчуванням: Взвод БС</option>
           <option value="Відділення наземних безпілотних роботизованих комплексів">Відділення за замовчуванням: НБРК</option>
           <option value="Відділення безпілотних авіаційних комплексів">Відділення за замовчуванням: БАК</option>
         </select>
+        <label style="display:inline-flex; align-items:center; gap:6px; margin:0; cursor:pointer;">
+          <input type="checkbox" id="importVacantRows" checked style="width:auto; height:auto;"> Імпортувати вакантні посади
+        </label>
         <button type="button" class="btn-small btn-import" onclick="runPersonnelImport()"><svg class="ico ico-sm"><use href="#i-upload"/></svg> Імпортувати рядки</button>
       </div>
-      <textarea id="personnelImportText" placeholder="Формат (через Tab або ;): Кат. | Звання, ПІБ та № | Статус | Посада | Код | ВОС | Розряд | Звання за посадою&#10;моб.	старшого солдата ЗОЛОТОВА Станіслава Володимировича (Г-...)	ОТУ&quot;ДОНЕЦЬК&quot;	оператора БпЛА	ВзБС	217671П	4	Солдат"></textarea>
+      <textarea id="personnelImportText" placeholder="Формат (через Tab або ;): Кат. | Звання, ПІБ та № | Статус | Посада | Код | ВОС | Розряд | Звання за посадою&#10;моб.	старшого солдата ЗОЛОТОВА Станіслава Володимировича (Г-192170),	ОТУ&quot;ДОНЕЦЬК&quot;	оператора БпЛА	ВзБС	217671П	4	Солдат"></textarea>
       <div id="personnelImportStatus" class="hint-text"></div>
     </div>
 
@@ -781,6 +788,8 @@
             <option value='ОТУ"ДОНЕЦЬК"'>
             <option value="ВІДРЯДЖЕННЯ">
             <option value="ХВОРИЙ">
+            <option value="ВІДПУСТКА">
+            <option value="ВАКАНСІЯ">
           </datalist>
         </div>
         <div class="span-2">
@@ -929,8 +938,17 @@
     }
   };
 
+  const SECTION_HEADERS = new Set([
+    "Взвод безпілотних систем батальйону забезпечення",
+    "Відділення наземних безпілотних роботизованих комплексів",
+    "Відділення безпілотних авіаційних комплексів"
+  ]);
+
+  const PERSONNEL_STATUS_PRESETS = ["В/Ч", 'ОТУ"ДОНЕЦЬК"', "ВІДРЯДЖЕННЯ", "ХВОРИЙ", "ВІДПУСТКА", "ВАКАНСІЯ"];
+
   let currentUserProfile = null;
   let allStock = [], allLosses = [], allNeeds = [], globalUsers = [], allWeapons = [], allPersonnel = [];
+  let parsedPersonnelRows = [], parsedWeaponRows = [];
   let activeUav = "vampire";
 
   function canAccessStaffTabs() {
@@ -1099,6 +1117,14 @@
     return d + "." + m + "." + y;
   }
 
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
   function updateAdminUI() {
     const role = currentUserProfile ? currentUserProfile.role : "pilot";
     const canEdit = role === "moderator" || role === "admin";
@@ -1131,13 +1157,46 @@
       });
   }
 
-  window.loadCsvIntoTextarea = (input, targetId) => {
-    const file = input.files && input.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => { document.getElementById(targetId).value = String(reader.result || ""); };
-    reader.readAsText(file, "utf-8");
-  };
+  async function readMatrixFromFile(file) {
+    if (/\.xlsx?$/i.test(file.name)) {
+      if (!window.XLSX) throw new Error("Бібліотека XLSX не завантажилась");
+      const buf = await file.arrayBuffer();
+      const wb = window.XLSX.read(buf, { type: "array" });
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      return window.XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+    }
+    const text = await file.text();
+    return parseDelimitedRows(text);
+  }
+
+  function normalizeXlsxPersonnel(matrix, defaultUnit, includeVacant) {
+    let currentUnit = defaultUnit || "Взвод безпілотних систем батальйону забезпечення";
+    const result = [];
+    for (const row of matrix) {
+      const cells = (row || []).map(v => String(v ?? "").trim());
+      if (cells.every(c => !c)) continue;
+      const [c0 = "", c1 = "", c2 = "", c3 = "", c4 = "", c5 = "", c6 = "", c7 = ""] = cells;
+      if (SECTION_HEADERS.has(c1) && !c0 && !c2) {
+        currentUnit = c1;
+        continue;
+      }
+      const person = c1.replace(/\(\(/g, "(");
+      if (!person && !includeVacant) continue;
+      if (!person && !c3) continue;
+      result.push({
+        unit: currentUnit,
+        category: c0 || (person ? "—" : "вакансія"),
+        person: person || "ВАКАНСІЯ",
+        status: c2 || (person ? "В/Ч" : "ВАКАНСІЯ"),
+        position: c3 || "—",
+        code: c4 || "ВзБС",
+        vos: c5 || "—",
+        grade: c6 || "—",
+        postRank: c7 || "—"
+      });
+    }
+    return result;
+  }
 
   function downloadExcelHtml(filename, headers, rows) {
     let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"><style>table{border-collapse:collapse;font-family:Arial;}th,td{border:1px solid #000;padding:6px;}th{background:#d9d9d9;font-weight:bold;}</style></head><body><table><thead><tr>';
@@ -1192,8 +1251,13 @@
   window.deleteUserAccount = async (uid, callsign) => { if (!confirm('Видалити профіль користувача «' + callsign + '»?')) return; await deleteDoc(doc(db, "users", uid)); };
 
   function renderWeapons() {
-    const q = (document.getElementById("weaponSearch")?.value || "").trim().toLowerCase();
-    const list = allWeapons.filter(w => !q || [w.weapon, w.serial, w.rank, w.fio, w.callsign].some(v => String(v || "").toLowerCase().includes(q)));
+    const qRaw = (document.getElementById("weaponSearch")?.value || "").trim().toLowerCase().replace(/\s+/g, " ");
+    const tokens = qRaw ? qRaw.split(" ") : [];
+    const list = allWeapons.filter(w => {
+      if (!tokens.length) return true;
+      const hay = [w.weapon, w.serial, w.rank, w.fio, w.callsign].join(" ").toLowerCase().replace(/\s+/g, " ");
+      return tokens.every(t => hay.includes(t));
+    });
     const tabCount = document.getElementById("tabWeaponCount");
     const totalCount = document.getElementById("weaponTotalCount");
     if (tabCount) tabCount.innerText = allWeapons.length;
@@ -1241,30 +1305,65 @@
     }
   };
 
+  window.handleWeaponsFile = async (input) => {
+    const file = input.files && input.files[0];
+    const statusEl = document.getElementById("weaponsImportStatus");
+    if (!file) return;
+    try {
+      const matrix = await readMatrixFromFile(file);
+      parsedWeaponRows = matrix
+        .map(r => (r || []).map(v => String(v ?? "").trim()))
+        .filter(r => r.some(Boolean))
+        .filter((r, idx) => !(idx === 0 && ["зброя", "назва", "weapon"].includes(r[0].toLowerCase())))
+        .map(r => ({
+          weapon: r[0] || "—",
+          serial: r[1] || "—",
+          rank: r[2] || "—",
+          fio: r[3] || "—",
+          callsign: r[4] || "—"
+        }));
+      document.getElementById("weaponsImportText").value = parsedWeaponRows
+        .map(r => [r.weapon, r.serial, r.rank, r.fio, r.callsign].join("\t"))
+        .join("\n");
+      statusEl.style.color = "#93c5fd";
+      statusEl.textContent = "Розпізнано рядків: " + parsedWeaponRows.length + ". Натисніть «Імпортувати рядки».";
+    } catch (err) {
+      statusEl.style.color = "#fca5a5";
+      statusEl.textContent = "Помилка читання файлу: " + (err.message || err);
+    }
+  };
+
   window.runWeaponsImport = async () => {
     const raw = document.getElementById("weaponsImportText").value;
     const statusEl = document.getElementById("weaponsImportStatus");
-    const rows = parseDelimitedRows(raw);
-    if (!rows.length) { statusEl.style.color = "#fca5a5"; statusEl.textContent = "Вставте хоча б один рядок для імпорту."; return; }
+    const rows = parsedWeaponRows.length
+      ? parsedWeaponRows
+      : parseDelimitedRows(raw).map(r => ({
+          weapon: r[0] || "—",
+          serial: r[1] || "—",
+          rank: r[2] || "—",
+          fio: r[3] || "—",
+          callsign: r[4] || "—"
+        }));
+    if (!rows.length) { statusEl.style.color = "#fca5a5"; statusEl.textContent = "Вставте або завантажте хоча б один рядок."; return; }
     let added = 0;
     const baseTime = Date.now();
-    for (let i = 0; i < rows.length; i++) {
-      const [weapon, serial, rank, fio, callsign] = rows[i];
-      if (!weapon && !fio) continue;
-      await addDoc(collection(db, "weapons"), {
-        weapon: weapon || "—",
-        serial: serial || "—",
-        rank: rank || "—",
-        fio: fio || "—",
-        callsign: callsign || "—",
-        createdAt: baseTime + i * 50
-      });
-      added++;
+    try {
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
+        if (r.weapon === "—" && r.fio === "—") continue;
+        await addDoc(collection(db, "weapons"), { ...r, createdAt: baseTime + i * 50 });
+        added++;
+      }
+      parsedWeaponRows = [];
+      document.getElementById("weaponsImportText").value = "";
+      document.getElementById("weaponsImportFile").value = "";
+      statusEl.style.color = "#34d399";
+      statusEl.textContent = "Імпортовано записів зброї: " + added;
+    } catch (err) {
+      statusEl.style.color = "#fca5a5";
+      statusEl.textContent = "Помилка запису в Firestore: " + (err.message || err);
     }
-    statusEl.style.color = "#34d399";
-    statusEl.textContent = "Імпортовано записів зброї: " + added;
-    document.getElementById("weaponsImportText").value = "";
-    document.getElementById("weaponsImportFile").value = "";
   };
 
   window.exportWeaponsToExcel = () => {
@@ -1281,14 +1380,23 @@
     await deleteDoc(doc(db, "weapons", docId));
   };
 
+  function getPersonnelStatusBadge(st) {
+    const s = String(st || "").toUpperCase();
+    if (s.includes("В/Ч")) return "badge-ok";
+    if (s.includes("ХВОР") || s.includes("ВІДРЯД") || s.includes("ВІДПУСТ")) return "badge-rep";
+    return "badge-done";
+  }
+
   function renderPersonnel() {
-    const q = (document.getElementById("personnelSearch")?.value || "").trim().toLowerCase();
+    const qRaw = (document.getElementById("personnelSearch")?.value || "").trim().toLowerCase().replace(/\s+/g, " ");
+    const tokens = qRaw ? qRaw.split(" ") : [];
     const unitFilter = document.getElementById("personnelUnitFilter")?.value || "";
     const list = allPersonnel.filter(p => {
       if (unitFilter && p.unit !== unitFilter) return false;
-      if (!q) return true;
-      return [p.unit, p.category, p.person, p.status, p.position, p.code, p.vos, p.grade, p.postRank]
-        .some(v => String(v || "").toLowerCase().includes(q));
+      if (!tokens.length) return true;
+      const hay = [p.unit, p.category, p.person, p.status, p.position, p.code, p.vos, p.grade, p.postRank]
+        .join(" ").toLowerCase().replace(/\s+/g, " ");
+      return tokens.every(t => hay.includes(t));
     });
     const tabCount = document.getElementById("tabPersonnelCount");
     const totalCount = document.getElementById("personnelTotalCount");
@@ -1297,32 +1405,78 @@
     const tbody = document.getElementById("personnelBody");
     if (!tbody) return;
     if (!list.length) { tbody.innerHTML = '<tr><td colspan="11" class="empty-row">Записів не знайдено.</td></tr>'; return; }
-    const canDel = currentUserProfile && currentUserProfile.role === "admin";
-    const statusBadge = st => {
-      const s = String(st || "").toUpperCase();
-      if (s.includes("В/Ч")) return "badge-ok";
-      if (s.includes("ХВОР") || s.includes("ВІДРЯД")) return "badge-rep";
-      return "badge-done";
-    };
+
+    const role = currentUserProfile ? currentUserProfile.role : "pilot";
+    const canEdit = role === "moderator" || role === "admin";
+    const canDel = role === "admin";
+
     tbody.innerHTML = list.map((p, i) => {
+      const currentStatus = p.status || "—";
+      const badgeHtml = '<span class="badge ' + getPersonnelStatusBadge(currentStatus) + '">' + escapeHtml(currentStatus) + '</span>';
+
+      let statusCellHtml = badgeHtml;
+      if (canEdit) {
+        const presetOptions = PERSONNEL_STATUS_PRESETS.map(opt => {
+          const sel = opt === currentStatus ? " selected" : "";
+          return '<option value="' + escapeHtml(opt) + '"' + sel + '>' + escapeHtml(opt) + '</option>';
+        }).join("");
+        const hasCustom = currentStatus !== "—" && !PERSONNEL_STATUS_PRESETS.includes(currentStatus);
+        const customOpt = hasCustom ? '<option value="' + escapeHtml(currentStatus) + '" selected>' + escapeHtml(currentStatus) + '</option>' : "";
+        statusCellHtml = '<div class="status-cell">' +
+          badgeHtml +
+          '<select class="status-select" onchange="changePersonnelStatus(\'' + p.id + '\', this.value, this)">' +
+            presetOptions +
+            customOpt +
+            '<option value="__CUSTOM__">Інше...</option>' +
+          '</select>' +
+        '</div>';
+      }
+
       const delCell = canDel
         ? '<td><button type="button" class="btn-del" onclick="deletePersonnel(\'' + p.id + '\',\'' + (p.person || '').replace(/'/g, "\\'") + '\')">✕</button></td>'
         : '<td>—</td>';
+
       return '<tr>' +
         '<td>' + (i + 1) + '</td>' +
-        '<td>' + (p.unit || '—') + '</td>' +
-        '<td>' + (p.category || '—') + '</td>' +
-        '<td><b>' + (p.person || '—') + '</b></td>' +
-        '<td><span class="badge ' + statusBadge(p.status) + '">' + (p.status || '—') + '</span></td>' +
-        '<td>' + (p.position || '—') + '</td>' +
-        '<td>' + (p.code || '—') + '</td>' +
-        '<td>' + (p.vos || '—') + '</td>' +
-        '<td>' + (p.grade || '—') + '</td>' +
-        '<td>' + (p.postRank || '—') + '</td>' +
+        '<td>' + escapeHtml(p.unit || '—') + '</td>' +
+        '<td>' + escapeHtml(p.category || '—') + '</td>' +
+        '<td><b>' + escapeHtml(p.person || '—') + '</b></td>' +
+        '<td>' + statusCellHtml + '</td>' +
+        '<td>' + escapeHtml(p.position || '—') + '</td>' +
+        '<td>' + escapeHtml(p.code || '—') + '</td>' +
+        '<td>' + escapeHtml(p.vos || '—') + '</td>' +
+        '<td>' + escapeHtml(p.grade || '—') + '</td>' +
+        '<td>' + escapeHtml(p.postRank || '—') + '</td>' +
         delCell +
       '</tr>';
     }).join("");
   }
+
+  window.changePersonnelStatus = async (docId, newStatus, selectEl) => {
+    const rec = allPersonnel.find(p => p.id === docId);
+    const prevStatus = rec ? (rec.status || "—") : "—";
+    let finalStatus = newStatus;
+
+    if (newStatus === "__CUSTOM__") {
+      const entered = prompt("Введіть новий статус / місце перебування:", prevStatus === "—" ? "" : prevStatus);
+      if (entered === null || !entered.trim()) {
+        if (selectEl) selectEl.value = PERSONNEL_STATUS_PRESETS.includes(prevStatus) ? prevStatus : "__CUSTOM__";
+        renderPersonnel();
+        return;
+      }
+      finalStatus = entered.trim();
+    }
+
+    if (finalStatus === prevStatus) return;
+
+    try {
+      if (selectEl) selectEl.disabled = true;
+      await updateDoc(doc(db, "personnel", docId), { status: finalStatus, updatedAt: Date.now() });
+    } catch (err) {
+      alert("Помилка оновлення статусу: " + (err.message || err));
+      renderPersonnel();
+    }
+  };
 
   window.addPersonnel = async () => {
     const unit = document.getElementById("pUnit").value;
@@ -1352,41 +1506,51 @@
     }
   };
 
+  window.handlePersonnelFile = async (input) => {
+    const file = input.files && input.files[0];
+    const statusEl = document.getElementById("personnelImportStatus");
+    const defaultUnit = document.getElementById("personnelImportDefaultUnit").value;
+    const includeVacant = document.getElementById("importVacantRows")?.checked ?? true;
+    if (!file) return;
+    try {
+      const matrix = await readMatrixFromFile(file);
+      parsedPersonnelRows = normalizeXlsxPersonnel(matrix, defaultUnit, includeVacant);
+      document.getElementById("personnelImportText").value = parsedPersonnelRows
+        .map(r => [r.unit, r.category, r.person, r.status, r.position, r.code, r.vos, r.grade, r.postRank].join("\t"))
+        .join("\n");
+      statusEl.style.color = "#93c5fd";
+      statusEl.textContent = "Розпізнано рядків: " + parsedPersonnelRows.length + ". Натисніть «Імпортувати рядки».";
+    } catch (err) {
+      statusEl.style.color = "#fca5a5";
+      statusEl.textContent = "Помилка читання файлу: " + (err.message || err);
+    }
+  };
+
   window.runPersonnelImport = async () => {
     const raw = document.getElementById("personnelImportText").value;
     const defaultUnit = document.getElementById("personnelImportDefaultUnit").value;
+    const includeVacant = document.getElementById("importVacantRows")?.checked ?? true;
     const statusEl = document.getElementById("personnelImportStatus");
-    const rows = parseDelimitedRows(raw);
-    if (!rows.length) { statusEl.style.color = "#fca5a5"; statusEl.textContent = "Вставте хоча б один рядок для імпорту."; return; }
+    const rows = parsedPersonnelRows.length
+      ? parsedPersonnelRows
+      : normalizeXlsxPersonnel(parseDelimitedRows(raw), defaultUnit, includeVacant);
+    if (!rows.length) { statusEl.style.color = "#fca5a5"; statusEl.textContent = "Немає валідних рядків для імпорту."; return; }
     let added = 0;
     const baseTime = Date.now();
-    for (let i = 0; i < rows.length; i++) {
-      const r = rows[i];
-      let unit = defaultUnit, category = "моб.", person = "", status = "В/Ч", position = "", code = "ВзБС", vos = "—", grade = "—", postRank = "—";
-      if (r.length >= 9) {
-        [unit, category, person, status, position, code, vos, grade, postRank] = r;
-      } else {
-        [category, person, status, position, code, vos, grade, postRank] = r;
+    try {
+      for (let i = 0; i < rows.length; i++) {
+        await addDoc(collection(db, "personnel"), { ...rows[i], createdAt: baseTime + i * 50 });
+        added++;
       }
-      if (!person && !position) continue;
-      await addDoc(collection(db, "personnel"), {
-        unit: unit || defaultUnit,
-        category: category || "моб.",
-        person: person || "—",
-        status: status || "В/Ч",
-        position: position || "—",
-        code: code || "ВзБС",
-        vos: vos || "—",
-        grade: grade || "—",
-        postRank: postRank || "—",
-        createdAt: baseTime + i * 50
-      });
-      added++;
+      parsedPersonnelRows = [];
+      document.getElementById("personnelImportText").value = "";
+      document.getElementById("personnelImportFile").value = "";
+      statusEl.style.color = "#34d399";
+      statusEl.textContent = "Імпортовано записів особового складу: " + added;
+    } catch (err) {
+      statusEl.style.color = "#fca5a5";
+      statusEl.textContent = "Помилка запису в Firestore: " + (err.message || err);
     }
-    statusEl.style.color = "#34d399";
-    statusEl.textContent = "Імпортовано записів особового складу: " + added;
-    document.getElementById("personnelImportText").value = "";
-    document.getElementById("personnelImportFile").value = "";
   };
 
   window.exportPersonnelToExcel = () => {
