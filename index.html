@@ -448,6 +448,12 @@
     .btn-del:not(:disabled):hover { background: rgba(239, 68, 68, 0.28); border-color: rgba(248, 113, 113, 0.72); color: #fecaca; box-shadow: none; }
     .btn-logout:not(:disabled):hover { background: var(--danger-soft); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; box-shadow: none; }
 
+    .desktop-update-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: rgba(59, 130, 246, 0.14); border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #dbeafe; border-radius: var(--r-lg); padding: 10px 16px; margin-bottom: 12px; font-size: 13px;
+    }
+
     @keyframes modalFadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes modalScaleIn { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
   </style>
@@ -529,6 +535,11 @@
 </div>
 
 <div id="mainApp" class="hidden">
+  <div id="desktopUpdateBanner" class="desktop-update-banner hidden">
+    <span id="desktopUpdateText">Доступне оновлення програми.</span>
+    <button type="button" id="desktopUpdateBtn" class="btn-small btn-add" style="margin-top:0;">Оновити зараз</button>
+  </div>
+
   <div class="topbar">
     <div class="brand">
       <div class="brand-icon" id="brandIcon"><svg class="ico ico-lg"><use href="#i-drone"/></svg></div>
@@ -1098,6 +1109,26 @@
   let allStock = [], allLosses = [], allNeeds = [], globalUsers = [], allWeapons = [], allPersonnel = [];
   let parsedPersonnelRows = [], parsedWeaponRows = [];
   let activeUav = "vampire";
+
+  const desktopBridge = window.platoonDesktop;
+  if (desktopBridge && desktopBridge.isDesktop && typeof desktopBridge.onUpdateStatus === "function") {
+    const banner = document.getElementById("desktopUpdateBanner");
+    const textEl = document.getElementById("desktopUpdateText");
+    const btnEl = document.getElementById("desktopUpdateBtn");
+    desktopBridge.onUpdateStatus((payload) => {
+      if (!payload || !banner) return;
+      if (payload.state === "available") {
+        textEl.textContent = "Завантажується оновлення" + (payload.version ? " v" + payload.version : "") + "...";
+        btnEl.classList.add("hidden");
+        banner.classList.remove("hidden");
+      } else if (payload.state === "downloaded") {
+        textEl.textContent = "Оновлення завантажено. Перезапустіть додаток для застосування.";
+        btnEl.classList.remove("hidden");
+        btnEl.onclick = () => desktopBridge.installUpdate();
+        banner.classList.remove("hidden");
+      }
+    });
+  }
 
   function canAccessStaffTabs() {
     if (!currentUserProfile) return false;
